@@ -16,7 +16,8 @@ public interface IImageService
     Task<Result<ImageFileResponse>> GetJobImageAsync(
         Guid jobId,
         Guid imageId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        bool thumbnail = false);
 
     Task<Result> DeleteJobImageAsync(
         Guid jobId,

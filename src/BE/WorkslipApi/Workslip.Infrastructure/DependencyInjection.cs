@@ -118,6 +118,7 @@ public static class DependencyInjection
         services.AddScoped<PlatformIdentityBootstrapper>();
         services.AddScoped<DevelopmentDatabaseSeeder>();
 
+        services.AddSingleton<IJobImageThumbnailer, BoundedJobImageThumbnailer>();
         services.AddSingleton<IImageStorage>(serviceProvider =>
         {
             var environment = serviceProvider.GetRequiredService<IHostEnvironment>();

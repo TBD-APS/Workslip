@@ -11,8 +11,11 @@ public sealed class ImageService(
     IJobRepository jobs,
     IJobAuditorScopeRepository auditorScopeRepository,
     IUserRepository users,
-    ICurrentUserContext currentUser) : IImageService
+    ICurrentUserContext currentUser,
+    IJobImageThumbnailer thumbnailer) : IImageService
 {
+    private static readonly SemaphoreSlim ThumbnailUploadSlot = new(1);
+
     public const int MaxImageSizeMegabytes = 25;
     public const long MaxImageSizeBytes = MaxImageSizeMegabytes * 1024L * 1024L;
 
@@ -50,28 +53,51 @@ public sealed class ImageService(
             return Result<ImageInfoResponse>.Conflict("approved_job_locked");
         }
 
-        var validated = await ValidateAndBufferAsync(upload, cancellationToken);
-        if (!validated.IsSuccess)
+        // Avoid accumulating buffered image bytes while another request decodes an upload.
+        if (!await ThumbnailUploadSlot.WaitAsync(0, cancellationToken))
         {
-            return Result<ImageInfoResponse>.Invalid(validated.ValidationErrors);
+            return Result<ImageInfoResponse>.Unavailable();
         }
 
-        await using var content = validated.Value.Content;
-        var image = await storage.UploadJobImageAsync(
-            access.Value.OrganizationId,
-            jobId,
-            Guid.NewGuid(),
-            content,
-            validated.Value.ContentType,
-            cancellationToken);
+        try
+        {
+            var validated = await ValidateAndBufferAsync(upload, cancellationToken);
+            if (!validated.IsSuccess)
+            {
+                return Result<ImageInfoResponse>.Invalid(validated.ValidationErrors);
+            }
 
-        return Result<ImageInfoResponse>.Success(image);
+            await using var content = validated.Value.Content;
+            var thumbnail = await thumbnailer.CreateAsync(content, validated.Value.ContentType, cancellationToken);
+            if (thumbnail is null)
+            {
+                return Result<ImageInfoResponse>.Invalid(InvalidImage(
+                    "Billedet kan ikke læses eller er for stort til miniaturevisning.").ValidationErrors);
+            }
+
+            content.Position = 0;
+            var image = await storage.UploadJobImageAsync(
+                access.Value.OrganizationId,
+                jobId,
+                Guid.NewGuid(),
+                content,
+                validated.Value.ContentType,
+                thumbnail,
+                cancellationToken);
+
+            return Result<ImageInfoResponse>.Success(image);
+        }
+        finally
+        {
+            ThumbnailUploadSlot.Release();
+        }
     }
 
     public async Task<Result<ImageFileResponse>> GetJobImageAsync(
         Guid jobId,
         Guid imageId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool thumbnail = false)
     {
         var access = await GetAccessibleJobAsync(jobId, cancellationToken);
         if (!access.IsSuccess)
@@ -83,7 +109,8 @@ public sealed class ImageService(
             access.Value.OrganizationId,
             jobId,
             imageId,
-            cancellationToken);
+            cancellationToken,
+            thumbnail);
 
         return image is null
             ? Result<ImageFileResponse>.NotFound()

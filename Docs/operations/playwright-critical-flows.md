@@ -137,6 +137,12 @@ The scenario also asserts no horizontal page overflow.
 
 The harness never creates identities just to make a scenario pass. If configured identities are missing or have unexpected roles, the scenario stops without exposing their addresses.
 
+## Job image gallery
+
+The authenticated gallery mounts at most four initial tiles and requests private thumbnail payloads for those tiles. New JPEG, PNG and WebP uploads have a separate JPEG preview (long edge at most 320 pixels, at most 128 KiB). The upload path limits input bytes, pixel dimensions and simultaneous decoding. Fullscreen still uses the unmodified original; an existing image without a preview falls back to its private original without decoding on read. The preview uses the same job, tenant and auditor access checks, is not shared-cacheable, contains no original metadata, and is removed together with the original at both image deletion and job cleanup. No new external processor is involved.
+
+The `playwright-job-images.mjs` regression measures the first four response body sizes on desktop and at 390px, ensures fullscreen fetches only the selected original and compares its bytes to the upload. It also checks private cache headers, anonymous rejection and removal of both URLs after deletion. Use only the synthetic loopback lane.
+
 ## Authentication and evidence boundaries
 
 The real Workslip login contract remains:

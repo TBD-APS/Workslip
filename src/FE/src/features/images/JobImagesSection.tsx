@@ -18,12 +18,13 @@ import { getUploadErrorMessage } from '../../lib/uploadError';
 import {
   deleteJobImage,
   fetchJobImageBlob,
+  fetchJobImageThumbnail,
   listJobImages,
   uploadJobImage,
   type ImageInfo,
 } from './imageApi';
 import { IMAGE_UPLOAD_ACCEPT, MAX_IMAGE_UPLOAD_MB, validateImageUpload } from './imageUploadPolicy';
-import { jobImageBlobQueryKey, jobImagesQueryKey } from './imageQueryKeys';
+import { jobImageBlobQueryKey, jobImageThumbnailQueryKey, jobImagesQueryKey } from './imageQueryKeys';
 import { useObjectUrl } from './useObjectUrl';
 import './images.css';
 
@@ -302,8 +303,8 @@ function JobImageTile({ jobId, image, index, allowDelete, deleting, onPreview, o
   }, [visible]);
 
   const imageQuery = useQuery({
-    queryKey: jobImageBlobQueryKey(jobId, image.id),
-    queryFn: ({ signal }) => fetchJobImageBlob(jobId, image.id, signal),
+    queryKey: jobImageThumbnailQueryKey(jobId, image.id),
+    queryFn: ({ signal }) => fetchJobImageThumbnail(jobId, image.id, signal),
     enabled: visible,
     retry: false,
     staleTime: 5 * 60 * 1000,

@@ -21,13 +21,18 @@ public sealed class ImageServiceAuditorScopeTests
             jobs,
             new HiddenAuditorScopeRepository(),
             new ThrowingUserRepository(),
-            new AuditorContext());
+            new AuditorContext(),
+            new RejectUnexpectedThumbnailer());
 
         var result = await service.ListJobImagesAsync(Guid.NewGuid(), CancellationToken.None);
 
         Assert.Equal(ResultStatus.NotFound, result.Status);
         Assert.Equal(0, jobs.GetSingleCalls);
         Assert.Equal(0, storage.ListCalls);
+
+        var thumbnail = await service.GetJobImageAsync(Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None, thumbnail: true);
+        Assert.Equal(ResultStatus.NotFound, thumbnail.Status);
+        Assert.Equal(0, jobs.GetSingleCalls);
     }
 
     private sealed class AuditorContext : ICurrentUserContext
@@ -59,8 +64,8 @@ public sealed class ImageServiceAuditorScopeTests
             return Task.FromResult<IReadOnlyList<ImageInfoResponse>>(Array.Empty<ImageInfoResponse>());
         }
 
-        public Task<ImageInfoResponse> UploadJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, Stream content, string contentType, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<ImageFileResponse?> GetJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ImageInfoResponse> UploadJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, Stream content, string contentType, byte[] thumbnail, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ImageFileResponse?> GetJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, CancellationToken cancellationToken, bool thumbnail = false) => throw new NotSupportedException();
         public Task DeleteJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task DeleteJobImagesAsync(Guid organizationId, Guid jobId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task UploadProfileImageAsync(Guid organizationId, Guid userId, Stream content, string contentType, CancellationToken cancellationToken) => throw new NotSupportedException();

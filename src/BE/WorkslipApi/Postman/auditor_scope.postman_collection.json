@@ -179,6 +179,17 @@
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('404 Not Found', function () { pm.response.to.have.status(404); });"] } }]
     },
     {
+      "name": "11a Auditor job thumbnail is hidden",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{auditorToken}}", "type": "string" }] },
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/jobs/{{auditorScopeJobId}}/images/5d536b2d-2af1-4e8c-9ff2-a3f4931155e9/thumbnail", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{auditorScopeJobId}}", "images", "5d536b2d-2af1-4e8c-9ff2-a3f4931155e9", "thumbnail"] }
+      },
+      "response": [],
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('404 Not Found', function () { pm.response.to.have.status(404); });"] } }]
+    },
+    {
       "name": "12 Auditor list excludes internal job and count",
       "request": {
         "method": "GET",

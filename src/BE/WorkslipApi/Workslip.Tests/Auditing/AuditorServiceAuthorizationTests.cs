@@ -237,8 +237,8 @@ public sealed class AuditorServiceAuthorizationTests
     private sealed class NullImageStorage : IImageStorage
     {
         public Task<IReadOnlyList<ImageInfoResponse>> ListJobImagesAsync(Guid organizationId, Guid jobId, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<ImageInfoResponse>>([]);
-        public Task<ImageInfoResponse> UploadJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, Stream content, string contentType, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<ImageFileResponse?> GetJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, CancellationToken cancellationToken) => Task.FromResult<ImageFileResponse?>(null);
+        public Task<ImageInfoResponse> UploadJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, Stream content, string contentType, byte[] thumbnail, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ImageFileResponse?> GetJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, CancellationToken cancellationToken, bool thumbnail = false) => Task.FromResult<ImageFileResponse?>(null);
         public Task DeleteJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task DeleteJobImagesAsync(Guid organizationId, Guid jobId, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task UploadProfileImageAsync(Guid organizationId, Guid userId, Stream content, string contentType, CancellationToken cancellationToken) => Task.CompletedTask;

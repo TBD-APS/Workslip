@@ -157,7 +157,7 @@ formData.append(`file`, postApiJobsJobIdImagesBody.file);
 
 
 
-export const getPostApiJobsJobIdImagesMutationOptions = <TError = unknown,
+export const getPostApiJobsJobIdImagesMutationOptions = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiJobsJobIdImages>>, TError,{jobId: string;data: PostApiJobsJobIdImagesBody}, TContext>, request?: SecondParameter<typeof customAxiosInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiJobsJobIdImages>>, TError,{jobId: string;data: PostApiJobsJobIdImagesBody}, TContext> => {
 
@@ -186,9 +186,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostApiJobsJobIdImagesMutationResult = NonNullable<Awaited<ReturnType<typeof postApiJobsJobIdImages>>>
     export type PostApiJobsJobIdImagesMutationBody = PostApiJobsJobIdImagesBody
-    export type PostApiJobsJobIdImagesMutationError = unknown
+    export type PostApiJobsJobIdImagesMutationError = void
 
-    export const usePostApiJobsJobIdImages = <TError = unknown,
+    export const usePostApiJobsJobIdImages = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiJobsJobIdImages>>, TError,{jobId: string;data: PostApiJobsJobIdImagesBody}, TContext>, request?: SecondParameter<typeof customAxiosInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiJobsJobIdImages>>,
@@ -348,7 +348,100 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getDeleteApiJobsJobIdImagesImageIdMutationOptions(options), queryClient);
     }
-    export const getApiUsersUserIdProfileImage = (
+    export const getApiJobsJobIdImagesImageIdThumbnail = (
+    jobId: string,
+    imageId: string,
+ options?: SecondParameter<typeof customAxiosInstance>,signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/api/jobs/${jobId}/images/${imageId}/thumbnail`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetApiJobsJobIdImagesImageIdThumbnailQueryKey = (jobId: string,
+    imageId: string,) => {
+    return [
+    `/api/jobs/${jobId}/images/${imageId}/thumbnail`
+    ] as const;
+    }
+
+
+export const getGetApiJobsJobIdImagesImageIdThumbnailQueryOptions = <TData = Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError = unknown>(jobId: string,
+    imageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError, TData>>, request?: SecondParameter<typeof customAxiosInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiJobsJobIdImagesImageIdThumbnailQueryKey(jobId,imageId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>> = ({ signal }) => getApiJobsJobIdImagesImageIdThumbnail(jobId,imageId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: jobId !== null && jobId !== undefined && imageId !== null && imageId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiJobsJobIdImagesImageIdThumbnailQueryResult = NonNullable<Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>>
+export type GetApiJobsJobIdImagesImageIdThumbnailQueryError = unknown
+
+
+export function useGetApiJobsJobIdImagesImageIdThumbnail<TData = Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError = unknown>(
+ jobId: string,
+    imageId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>,
+          TError,
+          Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiJobsJobIdImagesImageIdThumbnail<TData = Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError = unknown>(
+ jobId: string,
+    imageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>,
+          TError,
+          Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiJobsJobIdImagesImageIdThumbnail<TData = Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError = unknown>(
+ jobId: string,
+    imageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError, TData>>, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetApiJobsJobIdImagesImageIdThumbnail<TData = Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError = unknown>(
+ jobId: string,
+    imageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiJobsJobIdImagesImageIdThumbnail>>, TError, TData>>, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiJobsJobIdImagesImageIdThumbnailQueryOptions(jobId,imageId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getApiUsersUserIdProfileImage = (
     userId: string,
  options?: SecondParameter<typeof customAxiosInstance>,signal?: AbortSignal
 ) => {
