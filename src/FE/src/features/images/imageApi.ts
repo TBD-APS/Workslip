@@ -34,7 +34,15 @@ export function deleteJobImage(jobId: string, imageId: string) {
 }
 
 export async function fetchJobImageBlob(jobId: string, imageId: string, signal?: AbortSignal) {
-  const response = await AXIOS_INSTANCE.get<Blob>(`/api/jobs/${jobId}/images/${imageId}`, {
+  return fetchJobImageRepresentation(jobId, imageId, '', signal);
+}
+
+export async function fetchJobImageThumbnail(jobId: string, imageId: string, signal?: AbortSignal) {
+  return fetchJobImageRepresentation(jobId, imageId, '/thumbnail', signal);
+}
+
+async function fetchJobImageRepresentation(jobId: string, imageId: string, suffix: '' | '/thumbnail', signal?: AbortSignal) {
+  const response = await AXIOS_INSTANCE.get<Blob>(`/api/jobs/${jobId}/images/${imageId}${suffix}`, {
     responseType: 'blob',
     headers: { Accept: 'image/*' },
     skipGlobalErrorToast: true,

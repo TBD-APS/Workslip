@@ -1,3 +1,4 @@
+using ResultStatus = Ardalis.Result.ResultStatus;
 using Microsoft.AspNetCore.Mvc;
 using Workslip.Api.Helpers;
 using Workslip.Application.Images;
@@ -43,6 +44,23 @@ public static class ImageEndpoints
                 enableRangeProcessing: false);
         });
 
+        jobReadGroup.MapGet("/{jobId:guid}/images/{imageId:guid}/thumbnail", async (
+            Guid jobId,
+            Guid imageId,
+            HttpContext httpContext,
+            IImageService service,
+            CancellationToken cancellationToken) =>
+        {
+            var result = await service.GetJobImageAsync(jobId, imageId, cancellationToken, thumbnail: true);
+            if (!result.IsSuccess)
+            {
+                return ResultExtensions.ToHttpResult(result);
+            }
+
+            HttpCacheHeaders.SetNoStore(httpContext);
+            return Results.Stream(result.Value.Content, result.Value.ContentType, enableRangeProcessing: false);
+        });
+
         var jobWriteGroup = app.MapGroup("/api/jobs")
             .WithTags("images")
             .RequireAuthorization(AuthPolicies.RequireUser);
@@ -50,6 +68,7 @@ public static class ImageEndpoints
         jobWriteGroup.MapPost("/{jobId:guid}/images", async (
             Guid jobId,
             [FromForm] IFormFile file,
+            HttpContext httpContext,
             IImageService service,
             CancellationToken cancellationToken) =>
         {
@@ -64,11 +83,18 @@ public static class ImageEndpoints
                 new ImageUpload(stream, file.Length, file.ContentType),
                 cancellationToken);
 
+            if (result.Status == ResultStatus.Unavailable)
+            {
+                httpContext.Response.Headers.RetryAfter = "2";
+                return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+            }
+
             return ResultExtensions.ToHttpResult(result);
         })
         .DisableAntiforgery()
         .WithMetadata(new RequestSizeLimitAttribute(MaxRequestSize))
-        .Produces<ImageInfoResponse>();
+        .Produces<ImageInfoResponse>()
+        .Produces(StatusCodes.Status503ServiceUnavailable);
 
         jobWriteGroup.MapDelete("/{jobId:guid}/images/{imageId:guid}", async (
             Guid jobId,

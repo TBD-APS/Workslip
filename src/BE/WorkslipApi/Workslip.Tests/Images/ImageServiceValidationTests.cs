@@ -65,7 +65,8 @@ public sealed class ImageServiceValidationTests
             new ThrowingJobRepository(),
             new ThrowingJobAuditorScopeRepository(),
             new ThrowingUserRepository(),
-            new FakeCurrentUserContext());
+            new FakeCurrentUserContext(),
+            new RejectUnexpectedThumbnailer());
 
     private sealed class FakeCurrentUserContext : ICurrentUserContext
     {
@@ -87,8 +88,8 @@ public sealed class ImageServiceValidationTests
         }
 
         public Task<IReadOnlyList<ImageInfoResponse>> ListJobImagesAsync(Guid organizationId, Guid jobId, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<ImageInfoResponse> UploadJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, Stream content, string contentType, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<ImageFileResponse?> GetJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ImageInfoResponse> UploadJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, Stream content, string contentType, byte[] thumbnail, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ImageFileResponse?> GetJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, CancellationToken cancellationToken, bool thumbnail = false) => throw new NotSupportedException();
         public Task DeleteJobImageAsync(Guid organizationId, Guid jobId, Guid imageId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task DeleteJobImagesAsync(Guid organizationId, Guid jobId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<ImageFileResponse?> GetProfileImageAsync(Guid organizationId, Guid userId, CancellationToken cancellationToken) => throw new NotSupportedException();

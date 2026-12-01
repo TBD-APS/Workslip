@@ -3,6 +3,7 @@ using Azure.Core;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Workslip.Application.Images;
 
 namespace Workslip.Infrastructure.Storage;
@@ -11,9 +12,14 @@ public sealed class AzureBlobImageStorage : IImageStorage
 {
     private const string DefaultContainerName = "uploads";
     private readonly BlobContainerClient _container;
+    private readonly ILogger<AzureBlobImageStorage> _logger;
 
-    public AzureBlobImageStorage(IConfiguration configuration, TokenCredential credential)
+    public AzureBlobImageStorage(
+        IConfiguration configuration,
+        TokenCredential credential,
+        ILogger<AzureBlobImageStorage> logger)
     {
+        _logger = logger;
         var accountName = configuration["Azure:DocumentFileStorage:StorageAccountName"];
         if (string.IsNullOrWhiteSpace(accountName))
         {
@@ -92,30 +98,77 @@ public sealed class AzureBlobImageStorage : IImageStorage
         Guid imageId,
         Stream content,
         string contentType,
+        byte[] thumbnail,
         CancellationToken cancellationToken)
     {
-        var blob = _container.GetBlobClient(JobImageName(organizationId, jobId, imageId));
-        var uploaded = await blob.UploadAsync(
-            content,
-            new BlobUploadOptions
+        var name = JobImageName(organizationId, jobId, imageId);
+        var originalBlob = _container.GetBlobClient(name);
+        var thumbnailBlob = _container.GetBlobClient(name + ".thumbnail");
+        try
+        {
+            await using var derivative = new MemoryStream(thumbnail, writable: false);
+            await thumbnailBlob.UploadAsync(derivative, ImageUploadOptions("image/jpeg"), cancellationToken);
+            var uploaded = await originalBlob.UploadAsync(content, ImageUploadOptions(contentType), cancellationToken);
+            return new ImageInfoResponse(imageId, contentType, content.Length, uploaded.Value.LastModified);
+        }
+        catch
+        {
+            // The original is the commit marker. If its upload outcome is unknown, keep
+            // a committed pair and otherwise compensate the derivative independently of the request.
+            try
             {
-                HttpHeaders = new BlobHttpHeaders { ContentType = contentType }
-            },
-            cancellationToken);
+                using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                if (!(await originalBlob.ExistsAsync(cleanup.Token)).Value)
+                {
+                    await thumbnailBlob.DeleteIfExistsAsync(cancellationToken: cleanup.Token);
+                }
+            }
+            catch (Exception cleanupError)
+            {
+                _logger.LogWarning("Could not reconcile a failed job thumbnail upload ({ExceptionType}).",
+                    cleanupError.GetType().Name);
+            }
 
-        return new ImageInfoResponse(
-            imageId,
-            contentType,
-            content.Length,
-            uploaded.Value.LastModified);
+            throw;
+        }
     }
 
-    public Task<ImageFileResponse?> GetJobImageAsync(
+    public async Task<ImageFileResponse?> GetJobImageAsync(
         Guid organizationId,
         Guid jobId,
         Guid imageId,
-        CancellationToken cancellationToken) =>
-        GetFileAsync(JobImageName(organizationId, jobId, imageId), cancellationToken);
+        CancellationToken cancellationToken,
+        bool thumbnail = false)
+    {
+        var name = JobImageName(organizationId, jobId, imageId);
+        if (!thumbnail)
+        {
+            return await GetFileAsync(name, cancellationToken);
+        }
+
+        var derivative = await GetFileAsync(name + ".thumbnail", cancellationToken);
+        if (derivative is null)
+        {
+            // Existing images never get decoded on read.
+            return await GetFileAsync(name, cancellationToken);
+        }
+
+        try
+        {
+            if ((await _container.GetBlobClient(name).ExistsAsync(cancellationToken)).Value)
+            {
+                return derivative;
+            }
+
+            await derivative.Content.DisposeAsync();
+            return null;
+        }
+        catch
+        {
+            await derivative.Content.DisposeAsync();
+            throw;
+        }
+    }
 
     public async Task DeleteJobImageAsync(
         Guid organizationId,
@@ -123,9 +176,9 @@ public sealed class AzureBlobImageStorage : IImageStorage
         Guid imageId,
         CancellationToken cancellationToken)
     {
-        await _container.DeleteBlobIfExistsAsync(
-            JobImageName(organizationId, jobId, imageId),
-            cancellationToken: cancellationToken);
+        var name = JobImageName(organizationId, jobId, imageId);
+        await _container.DeleteBlobIfExistsAsync(name + ".thumbnail", cancellationToken: cancellationToken);
+        await _container.DeleteBlobIfExistsAsync(name, cancellationToken: cancellationToken);
     }
 
     public async Task DeleteJobImagesAsync(
@@ -208,6 +261,9 @@ public sealed class AzureBlobImageStorage : IImageStorage
             return null;
         }
     }
+
+    private static BlobUploadOptions ImageUploadOptions(string contentType) =>
+        new() { HttpHeaders = new BlobHttpHeaders { ContentType = contentType } };
 
     private static string JobImagePrefix(Guid organizationId, Guid jobId) =>
         $"organizations/{organizationId:N}/jobs/{jobId:N}/images/";

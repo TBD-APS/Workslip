@@ -13,13 +13,15 @@ public interface IImageStorage
         Guid imageId,
         Stream content,
         string contentType,
+        byte[] thumbnail,
         CancellationToken cancellationToken);
 
     Task<ImageFileResponse?> GetJobImageAsync(
         Guid organizationId,
         Guid jobId,
         Guid imageId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        bool thumbnail = false);
 
     Task DeleteJobImageAsync(
         Guid organizationId,

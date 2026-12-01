@@ -65,10 +65,26 @@ public sealed class LocalImageStorage : IImageStorage
         Guid imageId,
         Stream content,
         string contentType,
+        byte[] thumbnail,
         CancellationToken cancellationToken)
     {
         var path = JobImagePath(organizationId, jobId, imageId);
-        await WriteFileAsync(path, content, cancellationToken);
+        var thumbnailPath = path + ".thumbnail";
+        try
+        {
+            await using var derivative = new MemoryStream(thumbnail, writable: false);
+            await WriteFileAsync(thumbnailPath, derivative, cancellationToken);
+            await WriteFileAsync(path, content, cancellationToken);
+        }
+        catch
+        {
+            if (File.Exists(thumbnailPath))
+            {
+                File.Delete(thumbnailPath);
+            }
+            throw;
+        }
+
         var info = new FileInfo(path);
 
         return new ImageInfoResponse(
@@ -78,12 +94,25 @@ public sealed class LocalImageStorage : IImageStorage
             new DateTimeOffset(info.LastWriteTimeUtc));
     }
 
-    public Task<ImageFileResponse?> GetJobImageAsync(
+    public async Task<ImageFileResponse?> GetJobImageAsync(
         Guid organizationId,
         Guid jobId,
         Guid imageId,
-        CancellationToken cancellationToken) =>
-        GetFileAsync(JobImagePath(organizationId, jobId, imageId), cancellationToken);
+        CancellationToken cancellationToken,
+        bool thumbnail = false)
+    {
+        var path = JobImagePath(organizationId, jobId, imageId);
+        if (thumbnail && File.Exists(path))
+        {
+            var derivative = await GetFileAsync(path + ".thumbnail", cancellationToken);
+            if (derivative is not null)
+            {
+                return derivative;
+            }
+        }
+
+        return await GetFileAsync(path, cancellationToken);
+    }
 
     public Task DeleteJobImageAsync(
         Guid organizationId,
@@ -93,8 +122,9 @@ public sealed class LocalImageStorage : IImageStorage
     {
         cancellationToken.ThrowIfCancellationRequested();
         var path = JobImagePath(organizationId, jobId, imageId);
-        if (File.Exists(path))
+        if (Directory.Exists(Path.GetDirectoryName(path)))
         {
+            File.Delete(path + ".thumbnail");
             File.Delete(path);
         }
 
