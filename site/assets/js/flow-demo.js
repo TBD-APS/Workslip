@@ -11,7 +11,7 @@
     ],
     admin:[
       ['Forside','Få overblik før du klikker videre','18 aktive sager','4 til gennemsyn','31 godkendte'],
-      ['Arbejdsseddel','Åbn sagen med ét klik','Fjordblik VVS ApS','Udskiftning af blandingsbatteri','Medarbejder: Mikkel Demo'],
+      ['Arbejdsseddel','Åbn sagen med ét klik','Fjordblik VVS ApS','Udskiftning af blandingsbatteri','Medarbejder: Mikkel Holm'],
       ['KLS / kontrol','Se dokumentationen samlet','✓ 6/6 kontrolpunkter','✓ 2 billeder','Ingen mangler'],
       ['Timer','Kontrollér tidsregistreringen','2,5 timer','08:00 – 10:30','Klar til kontrol'],
       ['Kommentar / rettelse','Send en præcis rettelse tilbage','Kommentar til medarbejder','Ret dokumentation','Send tilbage'],
