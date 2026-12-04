@@ -1,0 +1,36 @@
+{
+  "release": {
+    "tag": "packages-2026.12.04.2",
+    "commit": "e767216cf2c0ae435fca427e1d617cf08d78e19d"
+  },
+  "packages": [
+    {
+      "id": "Boney.FeatureFlags",
+      "version": "0.3.0",
+      "file": "feed/Boney.FeatureFlags.0.3.0.nupkg",
+      "integrity": "sha512-aa/j+BtFjxyZJq7U00Bk4DwSHrQjnag6ckvVTJUedkYYl5QD290FzuE4OmOW0cePrCVsxuVjdlAAHvs/PdGkJw==",
+      "source": {
+        "repository": "https://github.com/TBD-APS/boney",
+        "commit": "e767216cf2c0ae435fca427e1d617cf08d78e19d",
+        "treeSha256": "6dcc24645ada62539a6a81b6830772e4fb072c9c4a7596cc3517290997117c5e",
+        "dirty": false,
+        "releaseEligible": true
+      },
+      "manifest": "batches/e767216cf2c0ae435fca427e1d617cf08d78e19d/manifest.json"
+    },
+    {
+      "id": "Boney.ModuleAccess",
+      "version": "0.2.0",
+      "file": "feed/Boney.ModuleAccess.0.2.0.nupkg",
+      "integrity": "sha512-0cCcmXqwnw38FTsb9iPBngot22riGmoupyjAwCkgUXd52RJnRveiur6hMXlTEADyV6DQvA/fbh90yqLxAII0Fw==",
+      "source": {
+        "repository": "https://github.com/TBD-APS/boney",
+        "commit": "72092b56984ae4ea816953666f01362c822ca0a1",
+        "treeSha256": "13d84d1ff794ee79feeaf2df4091da370379c28e5626a22556f1ccdd6567c580",
+        "dirty": false,
+        "releaseEligible": true
+      },
+      "manifest": "batches/72092b56984ae4ea816953666f01362c822ca0a1/manifest.json"
+    }
+  ]
+}
