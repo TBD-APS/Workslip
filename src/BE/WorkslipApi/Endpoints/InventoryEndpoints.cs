@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using QRCoder;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using SkiaSharp;
 using Workslip.Api.Configuration;
 using Workslip.Api.Helpers;
 using Workslip.Application.Inventory;
@@ -73,53 +72,56 @@ public static class InventoryEndpoints
                 });
             }
 
-            try
-            {
-                await using var stream = file.OpenReadStream();
-                var imageInfo = await Image.IdentifyAsync(stream, cancellationToken);
-                if (imageInfo is null || imageInfo.Width <= 0 || imageInfo.Height <= 0 ||
-                    imageInfo.Width > MaxScannerFrameDimension || imageInfo.Height > MaxScannerFrameDimension)
-                {
-                    return Results.ValidationProblem(new Dictionary<string, string[]>
-                    {
-                        ["file"] = ["Kamerabilledets dimensioner er ikke tilladt."]
-                    });
-                }
-
-                stream.Position = 0;
-                using var image = await Image.LoadAsync<Rgba32>(stream, cancellationToken);
-
-                var reader = new ZXing.ImageSharp.BarcodeReader<Rgba32>
-                {
-                    AutoRotate = true,
-                    Options = new DecodingOptions
-                    {
-                        TryHarder = true,
-                        PossibleFormats = [BarcodeFormat.QR_CODE]
-                    }
-                };
-
-                var decoded = reader.Decode(image);
-                if (string.IsNullOrWhiteSpace(decoded?.Text))
-                {
-                    return Results.NotFound(new
-                    {
-                        error = "qr_not_detected",
-                        message = "Ingen Workslip QR-kode blev fundet i billedet."
-                    });
-                }
-
-                var result = await service.ScanAsync(new ScanInventoryRequest(decoded.Text), cancellationToken);
-                return ResultExtensions.ToHttpResult(result);
-            }
-            catch (UnknownImageFormatException)
+            cancellationToken.ThrowIfCancellationRequested();
+            await using var stream = file.OpenReadStream();
+            using var source = new SKManagedStream(stream, disposeManagedStream: false);
+            using var codec = SKCodec.Create(source);
+            if (codec is null || codec.EncodedFormat is not (SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png))
             {
                 return InvalidImageResult();
             }
-            catch (InvalidImageContentException)
+
+            var size = codec.Info;
+            if (size.Width <= 0 || size.Height <= 0 ||
+                size.Width > MaxScannerFrameDimension || size.Height > MaxScannerFrameDimension)
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["file"] = ["Kamerabilledets dimensioner er ikke tilladt."]
+                });
+            }
+
+            var imageInfo = new SKImageInfo(size.Width, size.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+            using var image = new SKBitmap(imageInfo);
+            var pixels = image.GetPixels();
+            if (pixels == IntPtr.Zero || codec.GetPixels(imageInfo, pixels) != SKCodecResult.Success)
             {
                 return InvalidImageResult();
             }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            var reader = new ZXing.SkiaSharp.BarcodeReader
+            {
+                AutoRotate = true,
+                Options = new DecodingOptions
+                {
+                    TryHarder = true,
+                    PossibleFormats = [BarcodeFormat.QR_CODE]
+                }
+            };
+
+            var decoded = reader.Decode(image);
+            if (string.IsNullOrWhiteSpace(decoded?.Text))
+            {
+                return Results.NotFound(new
+                {
+                    error = "qr_not_detected",
+                    message = "Ingen Workslip QR-kode blev fundet i billedet."
+                });
+            }
+
+            var result = await service.ScanAsync(new ScanInventoryRequest(decoded.Text), cancellationToken);
+            return ResultExtensions.ToHttpResult(result);
         })
         .DisableAntiforgery()
         .WithMetadata(new RequestSizeLimitAttribute(MaxScannerFrameBytes + 128_000))
