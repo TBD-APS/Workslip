@@ -82,7 +82,7 @@
     if (taskRow) {
       state.task = taskRow.dataset.demoTask;
       render();
-      showToast(`${state.task} er valgt i demoen.`);
+      showToast(`${state.task} er valgt.`);
       return;
     }
 
@@ -92,14 +92,14 @@
     if (action === 'reset') {
       state = { ...defaultState };
       render();
-      showToast('Demoen er nulstillet.');
+      showToast('Arbejdsrummet er nulstillet.');
     }
 
     if (action === 'approve' && !state.approved) {
       state.approved = true;
       state.awaiting = 1;
       render();
-      showToast('Arbejdsseddel #1842 er godkendt i demoen.');
+      showToast('Arbejdsseddel #1842 er godkendt i eksemplet.');
     }
 
     if (action === 'revision') {
@@ -113,7 +113,7 @@
         return;
       }
       state.hours = timeInput.value;
-      showToast(`${state.hours.replace('.', ',')} time(r) er registreret i demoen – intet er gemt.`);
+      showToast(`${state.hours.replace('.', ',')} time(r) er registreret i eksemplet – intet er gemt.`);
     }
   });
 

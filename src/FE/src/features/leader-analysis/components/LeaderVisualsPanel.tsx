@@ -79,7 +79,7 @@ function SimpleMap({ points }: { points: Array<{ id: string; label: string; lat:
   return (
     <svg viewBox="0 0 400 200" role="img" aria-label="Kort med sager" style={{ width: '100%', height: '200px', background: '#eef4f6', borderRadius: '12px', border: '1px solid var(--border)' }}>
       <rect x={0} y={0} width={400} height={200} rx={12} fill="#eef4f6" />
-      <text x={200} y={20} textAnchor="middle" fontSize="11" fill="var(--text-muted)">Demo-kort — geokodning hash omkring Aarhus (56.15, 10.21)</text>
+      <text x={200} y={20} textAnchor="middle" fontSize="11" fill="var(--text-muted)">Placeringerne omkring Aarhus er vejledende og viser ikke opgavernes adresser.</text>
       {points.map(p => (
         <g key={p.id}>
           <circle cx={toX(p.lng)} cy={toY(p.lat)} r={6} fill="#d2542a" stroke="#fff" strokeWidth={2} />

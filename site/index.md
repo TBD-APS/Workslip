@@ -16,7 +16,7 @@ module_builder: true
       <h1>Få styr på arbejdet. <span>Uden at miste tempoet.</span></h1>
       <p class="lead">Planlæg, registrér og godkend arbejdet, mens det sker. Workslip samler teamet i marken og kontoret i ét klart flow.</p>
       <div class="actions">
-        <a class="button" href="{{ '/demo/' | relative_url }}">Prøv demoen <span aria-hidden="true">→</span></a>
+        <a class="button" href="{{ '/demo/' | relative_url }}">Prøv arbejdsgangen <span aria-hidden="true">→</span></a>
         <a class="button hero-secondary-button" href="{{ '/features/' | relative_url }}">Se funktionerne</a>
       </div>
     </div>
@@ -36,7 +36,7 @@ module_builder: true
   <div class="container">
     <div class="section-heading split-heading">
       <div><p class="eyebrow">Workslip-flow</p><h2>Fra udført arbejde til godkendelse med færre klik.</h2></div>
-      <p>Se hvordan en VVS- eller håndværksvirksomhed kan samle arbejdet i ét flow. Skift mellem medarbejder og administrator og klik dig gennem demoen. Alle navne, adresser og tal er fiktive.</p>
+      <p>Se hvordan en VVS- eller håndværksvirksomhed kan samle arbejdet i ét flow. Skift mellem medarbejder og administrator og se arbejdsgangen fra begge sider. Navne, adresser og tal er eksempler.</p>
     </div>
     <div class="flow-demo-role-tabs" role="tablist" aria-label="Vælg perspektiv">
       <button type="button" class="is-active" data-flow-role="employee" aria-selected="true">Medarbejder</button>
@@ -55,14 +55,14 @@ module_builder: true
         <p class="flow-demo-swipe-hint">Swipe på telefonen eller brug pilene.</p>
       </div>
       <div class="flow-demo-phone-wrap">
-        <div class="flow-demo-phone" data-flow-phone tabindex="0" aria-label="Interaktiv Workslip-demo">
+        <div class="flow-demo-phone" data-flow-phone tabindex="0" aria-label="Interaktiv Workslip-gennemgang">
           <div class="flow-demo-phone-bar"><span>9:41</span><strong>Workslip</strong><span>●●●</span></div>
           <div class="flow-demo-screen" data-flow-screen></div>
         </div>
       </div>
     </div>
-    <div class="flow-demo-steps" data-flow-steps aria-label="Demoens trin"></div>
-    <p class="flow-demo-privacy">Demomiljø · 100 % fiktive data · ingen kunde- eller produktionsdata.</p>
+    <div class="flow-demo-steps" data-flow-steps aria-label="Gennemgangens trin"></div>
+    <p class="flow-demo-privacy">Ingen kundeoplysninger vises eller gemmes her.</p>
   </div>
 </section>
 
@@ -132,7 +132,7 @@ module_builder: true
       <h2>Giv arbejdet en stærkere rytme.</h2>
     </div>
     <div class="final-cta-actions">
-      <a class="button" href="{{ '/demo/' | relative_url }}">Prøv demoen nu <span aria-hidden="true">→</span></a>
+      <a class="button" href="{{ '/demo/' | relative_url }}">Prøv arbejdsgangen <span aria-hidden="true">→</span></a>
       <a class="text-link on-dark" href="https://app.mrsoftware.dk/app">Åbn Workslip <span aria-hidden="true">↗</span></a>
     </div>
   </div>

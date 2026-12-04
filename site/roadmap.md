@@ -75,6 +75,6 @@ roadmap: true
       <h2 id="roadmap-contribute-title">Jeres arbejdsgang<br>prioriterer roadmapet.</h2>
       <p>Fortæl os, hvor I mister tid eller overblik i hverdagen. Det er den viden, der hjælper os med at vælge, hvad der skal bygges videre på.</p>
     </div>
-    <a class="roadmap-contribute-cta" href="{{ '/demo/' | relative_url }}">Prøv den guidede demo <span aria-hidden="true">→</span></a>
+    <a class="roadmap-contribute-cta" href="{{ '/demo/' | relative_url }}">Prøv den guidede gennemgang <span aria-hidden="true">→</span></a>
   </div>
 </section>
