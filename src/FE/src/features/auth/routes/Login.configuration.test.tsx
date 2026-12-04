@@ -40,6 +40,16 @@ afterEach(() => {
 });
 
 describe('Login environment configuration', () => {
+  it('explains the separate example workspace without a demo label', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'true');
+    await renderLogin();
+
+    expect(screen.getByRole('button', { name: 'Åbn arbejdsrummet' })).toHaveAttribute('id', 'login-example-workspace');
+    expect(screen.getByText('Prøv Workslip med eksempelopgaver.', { exact: false })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /demo/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Log ind med Microsoft passkey' })).not.toBeInTheDocument();
+  });
+
   it.each([
     { name: 'absent', tenant: '', client: '', scope: '' },
     { name: 'missing tenant', tenant: '', client: 'synthetic-client', scope: 'api://synthetic-client/access_as_user' },

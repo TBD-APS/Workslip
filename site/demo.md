@@ -1,6 +1,6 @@
 ---
 title: Prøv Workslip
-description: Udforsk en interaktiv Workslip-demo med fiktive data – helt uden login.
+description: Prøv Workslip med eksempelopgaver – helt uden login.
 permalink: /demo/
 demo: true
 ---
@@ -8,12 +8,11 @@ demo: true
 <section class="demo-experience" data-demo-app>
   <div class="demo-hero container">
     <div>
-      <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Interaktiv demo</p>
       <h1>Fra opgave til dokumentation. <span>Samlet ét sted.</span></h1>
-      <p class="demo-lead">Få overblik over opgaver, registrér timer og håndtér godkendelser i én enkel arbejdsgang. Prøv selv med fiktive data – uden login.</p>
-      <div class="demo-hero-actions"><a class="demo-cta" href="#demo-workspace">Prøv demoen <span aria-hidden="true">→</span></a><a class="demo-text-link" href="{{ '/features/' | relative_url }}">Se alle funktioner</a></div>
+      <p class="demo-lead">Få overblik over opgaver, registrér timer og håndtér godkendelser i én enkel arbejdsgang. Prøv selv med eksempelopgaver – uden login.</p>
+      <div class="demo-hero-actions"><a class="demo-cta" href="#demo-workspace">Åbn arbejdsrummet <span aria-hidden="true">→</span></a><a class="demo-text-link" href="{{ '/features/' | relative_url }}">Se alle funktioner</a></div>
     </div>
-    <div class="demo-assurance" aria-label="Demoens sikkerhed">
+    <div class="demo-assurance" aria-label="Om arbejdsrummet">
       <span class="demo-assurance-icon" aria-hidden="true">✓</span>
       <div><strong>Ingen login nødvendig</strong><small>Ingen produktionsdata. Intet bliver gemt.</small></div>
     </div>
@@ -26,22 +25,21 @@ demo: true
   </div>
 
   <div class="container demo-stage-wrap" id="demo-workspace">
-    <div class="demo-stage-label"><span>INTERAKTIV DEMO</span><p>Vælg Overblik, Opgaver eller Godkendelser. Alle data er fiktive.</p><button class="demo-reset" type="button" data-demo-action="reset">Nulstil demo <span aria-hidden="true">↺</span></button></div>
+    <div class="demo-stage-label"><p>Vælg Overblik, Opgaver eller Godkendelser. Ændringer gælder kun i dette eksempel.</p><button class="demo-reset" type="button" data-demo-action="reset">Nulstil ændringer <span aria-hidden="true">↺</span></button></div>
     <div class="demo-stage">
-      <aside class="demo-sidebar" aria-label="Demo-navigation">
-        <a class="demo-logo" href="#demo-overview" data-demo-view="overview" aria-label="Workslip demo, overblik"><span class="brand-mark" aria-hidden="true">M</span><span>Workslip</span></a>
-        <nav class="demo-nav" aria-label="Demoens sektioner">
+      <aside class="demo-sidebar" aria-label="Navigation i arbejdsrummet">
+        <a class="demo-logo" href="#demo-overview" data-demo-view="overview" aria-label="Workslip, overblik"><span class="brand-mark" aria-hidden="true">M</span><span>Workslip</span></a>
+        <nav class="demo-nav" aria-label="Arbejdsrummets sektioner">
           <button class="is-active" type="button" data-demo-view="overview" aria-pressed="true"><span aria-hidden="true">◫</span> Overblik</button>
           <button type="button" data-demo-view="tasks" aria-pressed="false"><span aria-hidden="true">□</span> Opgaver <b>3</b></button>
           <button type="button" data-demo-view="approvals" aria-pressed="false"><span aria-hidden="true">✓</span> Godkendelser <b data-demo-awaiting>2</b></button>
         </nav>
-        <div class="demo-sidebar-bottom"><span class="demo-avatar">AV</span><div><strong>Anders V.</strong><small>Demo-administrator</small></div></div>
+        <div class="demo-sidebar-bottom"><span class="demo-avatar">AV</span><div><strong>Anders V.</strong><small>Administrator</small></div></div>
       </aside>
 
       <div class="demo-workspace">
         <header class="demo-workspace-head">
           <div><p data-demo-eyebrow>Overblik</p><h2 data-demo-title>Godmorgen, Anders</h2></div>
-          <div class="demo-environment"><span></span> Fiktivt demomiljø</div>
         </header>
 
         <section class="demo-panel is-active" id="demo-overview" data-demo-panel="overview" aria-labelledby="demo-overview-heading">

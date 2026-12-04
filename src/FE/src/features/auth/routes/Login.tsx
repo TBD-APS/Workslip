@@ -195,7 +195,7 @@ export const Login = () => {
       navigate(getAuthenticatedHomePath(response.user.role), { replace: true });
     } catch {
       endAuthTransition();
-      setErrorMsg('Demoen kunne ikke startes. Prøv igen om et øjeblik.');
+      setErrorMsg('Arbejdsrummet kunne ikke åbnes. Prøv igen om et øjeblik.');
       setIsSubmitting(false);
     }
   };
@@ -292,7 +292,7 @@ export const Login = () => {
                   ? 'Lokal Workslip'
                   : 'Log ind på Workslip'}</h2>
               <p>{demoLoginEnabled
-                ? 'Start den isolerede demo med fiktive data. Du får administratoradgang med ét klik.'
+                ? 'Prøv Workslip med eksempelopgaver. Du får kun administratoradgang i det separate arbejdsrum.'
                 : devLoginEnabled && !entraLoginConfigured
                   ? 'Vælg en lokal udviklerrolle for at fortsætte. Microsoft-login er ikke nødvendigt i det lokale udviklingsmiljø.'
                   : 'Log ind med Microsoft passkey. Brug kun engangskode hvis passkey ikke virker eller du har fået ny telefon.'}</p>
@@ -306,17 +306,18 @@ export const Login = () => {
             )}
 
             {demoLoginEnabled && (
-              <div className="login-email-step" aria-label="Workslip demo">
+              <div className="login-email-step" aria-label="Prøv Workslip">
                 <button
                   type="button"
                   className="btn btn-primary login-submit-btn"
+                  id="login-example-workspace"
                   onClick={() => void handleDemoLogin()}
                   disabled={isSubmitting}
                 >
                   <ShieldCheck size={18} />
-                  <span>Start demo</span>
+                  <span>Åbn arbejdsrummet</span>
                 </button>
-                <small>Fiktive data · isoleret miljø · kan nulstilles</small>
+                <small>Eksempelopgaverne kan nulstilles uden at påvirke andre arbejdsrum.</small>
               </div>
             )}
 
