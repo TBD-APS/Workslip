@@ -1,4 +1,13 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using Ardalis.Result;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using QRCoder;
+using SkiaSharp;
+using Workslip.Api.Endpoints;
 using Workslip.Application.Auth;
 using Workslip.Application.Inventory;
 using Xunit;
@@ -64,6 +73,61 @@ public sealed class InventoryServiceTests
         Assert.Equal(2, result.Value.Balances.Count);
     }
 
+    [Theory]
+    [InlineData(SKEncodedImageFormat.Png, "image/png")]
+    [InlineData(SKEncodedImageFormat.Jpeg, "image/jpeg")]
+    public async Task Scan_image_decodes_supported_frames_and_returns_the_material(
+        SKEncodedImageFormat format, string mediaType)
+    {
+        var organizationId = Guid.NewGuid();
+        var material = new InventoryMaterialResponse(Guid.NewGuid(), "Kobberrør", "KR-15", "m", 12.5m, true, Guid.NewGuid());
+        var repository = new FakeRepository { MaterialOrganizationId = organizationId, Material = material };
+        var service = new InventoryService(repository, new TestUser(Guid.NewGuid(), organizationId));
+
+        using var qrData = QRCodeGenerator.GenerateQrCode(InventoryService.BuildQrPayload(material.QrCode), QRCodeGenerator.ECCLevel.Q);
+        using var qr = new PngByteQRCode(qrData);
+        using var bitmap = SKBitmap.Decode(qr.GetGraphic(8));
+        using var image = SKImage.FromBitmap(bitmap);
+        using var frame = image.Encode(format, 95);
+        using var response = await PostScanImageAsync(service, frame.ToArray(), mediaType);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var scan = await response.Content.ReadFromJsonAsync<InventoryScanResponse>();
+        Assert.NotNull(scan);
+        Assert.Equal(material.Id, scan.MaterialId);
+        Assert.Equal(material.QrCode, repository.LastQrCode);
+    }
+
+    [Theory]
+    [InlineData(2049, HttpStatusCode.BadRequest, "Kamerabilledets dimensioner er ikke tilladt.")]
+    [InlineData(64, HttpStatusCode.NotFound, "qr_not_detected")]
+    public async Task Scan_image_keeps_dimension_and_no_code_responses(
+        int width, HttpStatusCode expectedStatus, string expectedMessage)
+    {
+        var repository = new FakeRepository();
+        var service = new InventoryService(repository, new TestUser(Guid.NewGuid(), Guid.NewGuid()));
+        using var bitmap = new SKBitmap(width, 64);
+        bitmap.Erase(SKColors.White);
+        using var image = SKImage.FromBitmap(bitmap);
+        using var frame = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var response = await PostScanImageAsync(service, frame.ToArray(), "image/png");
+
+        Assert.Equal(expectedStatus, response.StatusCode);
+        Assert.Contains(expectedMessage, await response.Content.ReadAsStringAsync());
+        Assert.Null(repository.LastQrCode);
+    }
+
+    [Fact]
+    public async Task Scan_image_rejects_unreadable_frames()
+    {
+        var repository = new FakeRepository();
+        var service = new InventoryService(repository, new TestUser(Guid.NewGuid(), Guid.NewGuid()));
+        using var response = await PostScanImageAsync(service, "invalid image"u8.ToArray(), "image/jpeg");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Null(repository.LastQrCode);
+    }
+
     [Fact]
     public async Task Insufficient_stock_is_a_conflict_with_actionable_message()
     {
@@ -115,6 +179,25 @@ public sealed class InventoryServiceTests
         Assert.Contains(result.ValidationErrors, error => error.Identifier == "Quantity");
         Assert.Contains(result.ValidationErrors, error => error.Identifier == "CommandId");
         Assert.Equal(0, repository.ApplyCalls);
+    }
+
+    private static async Task<HttpResponseMessage> PostScanImageAsync(IInventoryService service, byte[] image, string mediaType)
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Services.AddAuthorizationBuilder()
+            .AddPolicy(AuthPolicies.RequireUser, policy => policy.RequireAssertion(_ => true));
+        builder.Services.AddSingleton(service);
+        await using var app = builder.Build();
+        app.MapInventoryEndpoints();
+        await app.StartAsync();
+
+        using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(image);
+        file.Headers.ContentType = new MediaTypeHeaderValue(mediaType);
+        form.Add(file, "file", "frame");
+        return await client.PostAsync("/api/inventory/scan-image", form);
     }
 
     private sealed class TestUser(Guid userId, Guid organizationId) : ICurrentUserContext
