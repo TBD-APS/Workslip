@@ -1,0 +1,26 @@
+name: Boney FeatureFlags package smoke
+on:
+  pull_request:
+    paths:
+      - '.github/boney-feature-flags/**'
+      - '.github/workflows/boney-feature-flags-smoke.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/boney-feature-flags/**'
+      - '.github/workflows/boney-feature-flags-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify the locked Boney FeatureFlags package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '10.0.x'
+      - run: bash .github/boney-feature-flags/verify.sh

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Boney.FeatureFlags": {
+        "type": "Direct",
+        "requested": "[0.3.0, 0.3.0]",
+        "resolved": "0.3.0",
+        "contentHash": "aa/j+BtFjxyZJq7U00Bk4DwSHrQjnag6ckvVTJUedkYYl5QD290FzuE4OmOW0cePrCVsxuVjdlAAHvs/PdGkJw==",
+        "dependencies": {
+          "Boney.ModuleAccess": "0.2.0"
+        }
+      },
+      "Boney.ModuleAccess": {
+        "type": "Direct",
+        "requested": "[0.2.0, 0.2.0]",
+        "resolved": "0.2.0",
+        "contentHash": "0cCcmXqwnw38FTsb9iPBngot22riGmoupyjAwCkgUXd52RJnRveiur6hMXlTEADyV6DQvA/fbh90yqLxAII0Fw=="
+      }
+    }
+  }
+}
