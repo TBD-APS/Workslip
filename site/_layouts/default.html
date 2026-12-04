@@ -67,11 +67,11 @@
           <nav class="ecosystem-nav" aria-label="Skift mellem MR Software tjenester">
             <span class="is-active" aria-current="page">Website</span>
             <a href="{{ theme.links.store | default: 'https://store.mrsoftware.dk' }}">Store</a>
-            <a href="{{ theme.links.product_demo | default: 'https://store.mrsoftware.dk/pages/demo' }}">Produktdemo</a>
+            <a href="{{ theme.links.product_demo | default: 'https://store.mrsoftware.dk/pages/demo' }}">Produktgennemgang</a>
             {% if theme.links.demo_live == true %}
-            <a href="{{ theme.links.demo | default: 'https://demo.mrsoftware.dk' }}">Ægte demo</a>
+            <a href="{{ theme.links.demo | default: 'https://demo.mrsoftware.dk' }}">Prøv arbejdsrummet</a>
             {% else %}
-            <span class="is-disabled" title="Aktiveres når demo-domæne og HTTPS er verificeret">Ægte demo <em>snart</em></span>
+            <span class="is-disabled" title="Aktiveres når arbejdsrummets HTTPS er verificeret">Prøv arbejdsrummet <em>snart</em></span>
             {% endif %}
             <a class="ecosystem-login" href="{{ theme.links.app | default: 'https://app.mrsoftware.dk/app' }}">Log ind <span aria-hidden="true">↗</span></a>
           </nav>
@@ -94,7 +94,7 @@
           <a href="{{ '/roadmap/' | relative_url }}"{% if page.url == '/roadmap/' %} aria-current="page"{% endif %}>Roadmap</a>
           <a href="{{ '/pricing/' | relative_url }}"{% if page.url == '/pricing/' %} aria-current="page"{% endif %}>Priser</a>
           {% if theme.sections.show_demo != false %}
-          <a href="{{ '/demo/' | relative_url }}"{% if page.url == '/demo/' %} aria-current="page"{% endif %}>Guidet demo</a>
+          <a href="{{ '/demo/' | relative_url }}"{% if page.url == '/demo/' %} aria-current="page"{% endif %}>Guidet gennemgang</a>
           {% endif %}
           {% if theme.sections.show_status != false %}
           <a class="nav-utility" href="{{ '/status/' | relative_url }}"{% if page.url == '/status/' %} aria-current="page"{% endif %}>Driftstatus</a>
@@ -130,9 +130,9 @@
             {% if theme.sections.show_features != false %}<a href="{{ '/features/' | relative_url }}">Funktioner</a>{% endif %}
             <a href="{{ '/roadmap/' | relative_url }}">Roadmap</a>
             <a href="{{ '/pricing/' | relative_url }}">Priser</a>
-            {% if theme.sections.show_demo != false %}<a href="{{ '/demo/' | relative_url }}">Guidet demo</a>{% endif %}
-            <a href="{{ theme.links.product_demo | default: 'https://store.mrsoftware.dk/pages/demo' }}">Produktdemo</a>
-            {% if theme.links.demo_live == true %}<a href="{{ theme.links.demo | default: 'https://demo.mrsoftware.dk' }}">Ægte demo</a>{% endif %}
+            {% if theme.sections.show_demo != false %}<a href="{{ '/demo/' | relative_url }}">Guidet gennemgang</a>{% endif %}
+            <a href="{{ theme.links.product_demo | default: 'https://store.mrsoftware.dk/pages/demo' }}">Produktgennemgang</a>
+            {% if theme.links.demo_live == true %}<a href="{{ theme.links.demo | default: 'https://demo.mrsoftware.dk' }}">Prøv arbejdsrummet</a>{% endif %}
             <a href="{{ theme.links.store | default: 'https://store.mrsoftware.dk' }}">Store</a>
             <a href="{{ theme.links.app | default: 'https://app.mrsoftware.dk/app' }}">Åbn Workslip</a>
           </nav>

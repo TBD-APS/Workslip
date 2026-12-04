@@ -178,7 +178,7 @@ export function Lederanalyse() {
                 </div>
               )}
               <div style={{ padding: '0.6rem 1rem 1rem', fontSize: '12px', color: 'var(--text-muted)' }}>
-                Viser bilag via valgt regnskabsudbyder. Skift udbyder: <button type="button" onClick={() => navigate('/superadmin')} style={{ background: 'none', border: 0, color: 'var(--color-info)', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}>Superadmin → Regnskabsintegration</button>. Demo e-conomic bruger <code>X-AgreementGrantToken: demo</code>.
+                Viser bilag via valgt regnskabsudbyder. Skift udbyder: <button type="button" onClick={() => navigate('/superadmin')} style={{ background: 'none', border: 0, color: 'var(--color-info)', cursor: 'pointer', textDecoration: 'underline', padding: 0, font: 'inherit' }}>Superadmin → Regnskabsintegration</button>.
               </div>
             </div>
           </>
