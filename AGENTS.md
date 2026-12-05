@@ -180,3 +180,9 @@ Before calling implementation complete, confirm all of the following that apply:
 | Maintained docs `Docs/` | [`Docs/AGENTS.md`](Docs/AGENTS.md) |
 
 For cross-layer changes, apply every relevant scoped file.
+
+## CI/CD
+
+- Retry failed jobs with `gh run rerun <run-id> --failed` when the revision, inputs and successful evidence are reusable. Use a fresh run for a changed revision or inputs. Keep required downstream validation, approvals and artifact provenance.
+- Run the checks affected by the verified change and its dependencies. Use the full applicable set when impact is uncertain. Cancel obsolete automatic PR validation where it is safe to replace.
+- Build the product with the pinned Boney packages it consumes. For a pinned source integration, verify the revision and build the referenced projects. Keep required check names and the approved release path.
