@@ -1,5 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
+COPY NuGet.Config Directory.Build.targets ./
+COPY vendor/boney-authy/ ./vendor/boney-authy/
 COPY src/BE/WorkslipApi/ ./src/BE/WorkslipApi/
 RUN dotnet restore src/BE/WorkslipApi/Workslip.Api.csproj
 RUN dotnet publish src/BE/WorkslipApi/Workslip.Api.csproj -c Release -o /out --no-restore

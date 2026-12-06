@@ -23,6 +23,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Boney.FeatureFlags" Version="[0.4.0]" />
+    <PackageReference Include="Boney.Integration" Version="[0.3.0]" />
+    <PackageReference Include="Boney.ModuleAccess" Version="[0.2.0]" />
     <PackageReference Include="AutoBogus" Version="2.13.1" />
     <PackageReference Include="Azure.Communication.Email" Version="1.1.0" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.29.1" />
@@ -46,6 +49,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Workslip.Application\Workslip.Application.csproj" />
+    <InternalsVisibleTo Include="Workslip.Tests" />
     <ProjectReference Include="..\Workslip.Domain\Workslip.Domain.csproj" />
   </ItemGroup>
 

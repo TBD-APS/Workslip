@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Workslip.Application.Worksheets;
+using Workslip.Application.ModuleAccess;
 
 namespace Workslip.Infrastructure.Reporting;
 
@@ -55,12 +56,11 @@ public sealed class PowerBiWorksheetExportWorker(
         }
     }
 
-    private async Task ExportAsync(CancellationToken cancellationToken)
+    internal async Task ExportAsync(CancellationToken cancellationToken)
     {
         using var scope = scopeFactory.CreateScope();
-        var worksheets = scope.ServiceProvider.GetRequiredService<IWorksheetRepository>();
-        var storage = scope.ServiceProvider.GetRequiredService<IPowerBiWorksheetExportStorage>();
         var scopeResolver = scope.ServiceProvider.GetRequiredService<PowerBiWorksheetExportScopeResolver>();
+        var features = scope.ServiceProvider.GetRequiredService<IWorkslipCustomerFeatures>();
 
         var normalizedEmail = _options.ReaderEmail.Trim().ToLowerInvariant();
         var normalizedEntraObjectId = _options.ReaderEntraObjectId.Trim();
@@ -75,12 +75,26 @@ public sealed class PowerBiWorksheetExportWorker(
             return;
         }
 
+        async Task<bool> AdmittedAsync()
+        {
+            // A configured reader email is never an Authy customer identity.
+            // Resolve its current native Admin/Entra binding around the SDK wait.
+            if (await scopeResolver.ResolveOrganizationIdAsync(normalizedEmail, normalizedEntraObjectId, cancellationToken) != organizationId)
+                return false;
+            var available = await features.ReadAsync(organizationId.Value, cancellationToken);
+            return available.IsSuccess && available.Value.PowerBiReporting &&
+                await scopeResolver.ResolveOrganizationIdAsync(normalizedEmail, normalizedEntraObjectId, cancellationToken) == organizationId;
+        }
+        if (!await AdmittedAsync()) return;
+        var worksheets = scope.ServiceProvider.GetRequiredService<IWorksheetRepository>();
+
         var currentMonth = new DateOnly(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1);
         var firstMonth = currentMonth.AddMonths(-(_options.HistoryMonths - 1));
         var entries = new List<MyWorksheetEntryResponse>();
 
         for (var month = firstMonth; month <= currentMonth; month = month.AddMonths(1))
         {
+            if (!await AdmittedAsync()) return;
             var monthEnd = month.AddMonths(1).AddDays(-1);
             entries.AddRange(await worksheets.GetAllWorksheetsAsync(
                 organizationId.Value,
@@ -91,6 +105,8 @@ public sealed class PowerBiWorksheetExportWorker(
 
         var exportedAtUtc = DateTimeOffset.UtcNow;
         var content = PowerBiWorksheetCsvSerializer.Serialize(entries, exportedAtUtc);
+        if (!await AdmittedAsync()) return;
+        var storage = scope.ServiceProvider.GetRequiredService<IPowerBiWorksheetExportStorage>();
         await storage.UploadAsync(content, exportedAtUtc, cancellationToken);
 
         logger.LogInformation(

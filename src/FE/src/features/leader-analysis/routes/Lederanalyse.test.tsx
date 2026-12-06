@@ -1,8 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Lederanalyse } from './Lederanalyse';
+
+const nativeOrganization = 'a5400000-0000-4000-8000-000000000010';
+let modulesEnabled = true;
+vi.mock('../../../providers/useAuth', () => ({
+  useAuth: () => ({ isAuthenticated: true, user: {
+    id: 'a5400000-0000-4000-8000-000000000011', organizationId: 'a5400000-0000-4000-8000-000000000010',
+  } }),
+}));
 
 vi.mock('../../../lib/formatDate', () => ({
   formatDateTimeShort: (value: string) => value,
@@ -15,6 +23,10 @@ vi.mock('../../overview/components/AdminPowerBiJobStatusChart', () => ({
 vi.mock('../../../lib/axios', () => ({
   apiClient: {
     get: vi.fn(async (url: string) => {
+      if (url === '/api/customer-features') return {
+        organizationId: nativeOrganization, revision: 0, powerBiReporting: modulesEnabled,
+        managementUrl: 'https://authy.mrsoftware.dk/apps/a5400000-0000-4000-8000-000000000001/organizations/a5400000-0000-4000-8000-000000000004/features',
+      };
       if (url.includes('/worksheets/all/report/power-bi/data')) {
         return { employees: [{ userId: 'u1', employee: 'Test User' }], workHours: [{ userId: 'u1', hours: 8, billableAmount: 1000 }], jobs: [{ status: 'Draft' }, { status: 'Approved' }], customers: [] };
       }
@@ -62,6 +74,7 @@ function renderWithProviders() {
 
 describe('Lederanalyse', () => {
   beforeEach(() => {
+    modulesEnabled = true;
     vi.clearAllMocks();
     mockEconomicsFetch.mockResolvedValue({
       providerId: 'mock',
@@ -73,6 +86,22 @@ describe('Lederanalyse', () => {
       averageAmount: 0,
       recentDocuments: [],
     });
+  });
+
+  it('removes the report panels after a customer pause and preserves the core overview', async () => {
+    mockFetch.mockResolvedValue({ activeCount: 7, inReviewCount: 0, approvedCount: 0, rejectedCount: 0,
+      totalCount: 7, approvalRate: null, rejectionRate: null, recentJobs: [] });
+    renderWithProviders();
+    await waitFor(() => expect(document.getElementById('leader-analysis-powerbi')).toBeInTheDocument());
+    await waitFor(() => expect(document.getElementById('leader-analysis-kpi-active')).toHaveTextContent('7'));
+    modulesEnabled = false;
+    fireEvent.click(document.getElementById('power-bi-check-modules')!);
+    await waitFor(() => expect(document.getElementById('leader-analysis-powerbi')).not.toBeInTheDocument());
+    expect(document.getElementById('leader-analysis-bemanding')).not.toBeInTheDocument();
+    expect(document.getElementById('leader-analysis-sagsokonomi')).not.toBeInTheDocument();
+    expect(document.getElementById('leader-analysis-kpi-active')).toHaveTextContent('7');
+    expect(document.getElementById('power-bi-manage-modules')).toHaveAttribute('href',
+      'https://authy.mrsoftware.dk/apps/a5400000-0000-4000-8000-000000000001/organizations/a5400000-0000-4000-8000-000000000004/features');
   });
 
   it('renders KPI cards from summary', async () => {

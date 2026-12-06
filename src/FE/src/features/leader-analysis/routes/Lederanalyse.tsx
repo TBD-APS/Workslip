@@ -6,7 +6,10 @@ import { ErrorState } from '../../../components/ErrorState';
 import { formatDateTimeShort } from '../../../lib/formatDate';
 import { fetchLeaderAnalysisSummary, fetchLeaderEconomicsSummary, leaderAnalysisQueryKey, leaderEconomicsQueryKey } from '../api';
 import { AdminPowerBiJobStatusChart } from '../../overview/components/AdminPowerBiJobStatusChart';
+import { useCustomerFeatures } from '../../../providers/moduleAccess/useCustomerFeatures';
 import { apiClient } from '../../../lib/axios';
+import { usePowerBiAnalytics } from '../powerBiAnalytics';
+import { PowerBiModuleStatus } from '../../../providers/moduleAccess/PowerBiModuleStatus';
 import { LeaderVisualsPanel } from '../components/LeaderVisualsPanel';
 import '../../overview/routes/Overview.css';
 import './Lederanalyse.css';
@@ -21,6 +24,7 @@ const formatCurrency = (value: number) =>
 
 export function Lederanalyse() {
   const navigate = useNavigate();
+  const customerFeatures = useCustomerFeatures();
   const query = useQuery({
     queryKey: leaderAnalysisQueryKey,
     queryFn: fetchLeaderAnalysisSummary,
@@ -73,7 +77,8 @@ export function Lederanalyse() {
         </div>
       )}
 
-      <section id="leader-analysis-powerbi" aria-labelledby="leader-powerbi-heading" style={{ marginBottom: '0.5rem' }}>
+      <PowerBiModuleStatus state={customerFeatures} />
+      {customerFeatures.available && <section id="leader-analysis-powerbi" aria-labelledby="leader-powerbi-heading" style={{ marginBottom: '0.5rem' }}>
         <div className="leader-analysis-card" style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{ padding: '1rem 1rem 0' }}>
             <h3 id="leader-powerbi-heading" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -85,7 +90,7 @@ export function Lederanalyse() {
           </div>
           <AdminPowerBiJobStatusChart />
         </div>
-      </section>
+      </section>}
 
       <section id="leader-analysis-economics" className="leader-analysis-card" aria-labelledby="leader-economics-heading">
         <div className="leader-analysis-card__header">
@@ -319,8 +324,8 @@ export function Lederanalyse() {
         )}
       </section>
 
-      <LeaderBemandingPanel />
-      <LeaderSagsokonomiPanel summary={summary} isLoading={isLoading} />
+      {customerFeatures.available && <LeaderBemandingPanel />}
+      {customerFeatures.available && <LeaderSagsokonomiPanel summary={summary} isLoading={isLoading} />}
       <LeaderSlaPanel />
       <LeaderVisualsPanel />
       <LeaderExportPanel summary={summary} economics={economicsQuery.data} />
@@ -329,17 +334,7 @@ export function Lederanalyse() {
 }
 
 function LeaderBemandingPanel() {
-  const query = useQuery({
-    queryKey: ['leader-analysis', 'bemanding'],
-    queryFn: async () => {
-      const data = (await apiClient.get('/api/worksheets/all/report/power-bi/data?historyMonths=24', { skipGlobalErrorToast: true })) as unknown as {
-        employees: Array<{ userId: string; employee: string }>;
-        workHours: Array<{ userId: string; hours: number }>;
-      };
-      return data;
-    },
-    staleTime: 30_000,
-  });
+  const query = usePowerBiAnalytics();
 
   const employees = query.data?.employees ?? [];
   const workHours = query.data?.workHours ?? [];
@@ -388,17 +383,7 @@ function LeaderBemandingPanel() {
 }
 
 function LeaderSagsokonomiPanel({ summary, isLoading }: { summary: { totalCount: number } | undefined; isLoading: boolean }) {
-  const ecoQuery = useQuery({
-    queryKey: ['leader-analysis', 'sagsokonomi', 'powerbi'],
-    queryFn: async () => {
-      const data = (await apiClient.get('/api/worksheets/all/report/power-bi/data?historyMonths=24', { skipGlobalErrorToast: true })) as unknown as {
-        workHours: Array<{ hours: number; billableAmount: number | null }>;
-        jobs: Array<{ status: string }>;
-      };
-      return data;
-    },
-    staleTime: 30_000,
-  });
+  const ecoQuery = usePowerBiAnalytics();
 
   const workHours = ecoQuery.data?.workHours ?? [];
   const totalHours = workHours.reduce((s, r) => s + (r.hours ?? 0), 0);

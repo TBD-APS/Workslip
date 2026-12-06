@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "kind": "boney-consumer-artifacts",
+  "source": {
+    "repository": "https://github.com/TBD-APS/boney",
+    "commit": "a1e181063992108739c877d23a178d0f53ab121a",
+    "treeSha256": "767a6b6bf8f246f931e05e6d0299fdb20cf74d5a19b6d11a4bb7077b8e93de1e",
+    "dirty": false,
+    "releaseEligible": true
+  },
+  "sourceManifestIntegrity": "sha512-Lce3PwDQNq2lfHdrvF5yQQcSouq7/7aDmFwrxL/xkk2jPXEMpzm84d1gy3+xAJ21+krfHbxpyjtteAlgj5ayvA==",
+  "artifacts": [
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Integration",
+      "version": "0.3.0",
+      "file": "nuget/Boney.Integration.0.3.0.nupkg",
+      "integrity": "sha512-NN5eoO/tUjbYv6WZgxgtJjC2qzMX7G9ZNBYSpj4e3J1B84AQ/ge3+SY4WyuH6Q/48nmljMA/UHAlTgHdawdphg==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.ProductStarter",
+      "version": "0.4.2",
+      "file": "nuget/Boney.ProductStarter.0.4.2.nupkg",
+      "integrity": "sha512-cESvPr1qJbHhMB47IkQ3WH9r0KxMJKOuDh1Yjd9v3UmnPXEQNErOtuuMi1P77WMIrQTkgDZW8D1nlvP7JZ78XA==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/whitelabel",
+      "version": "0.1.1",
+      "file": "npm/mr-software-whitelabel-0.1.1.tgz",
+      "integrity": "sha512-O4cj9bSJKvzAA4IAPImFjWEbCFGMf1P+obVP1NG0iczaWz+azSXYAhGl9WpDSL4QRKw8LkRB5Drwv7Zo0RZWYw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/feature-flags",
+      "version": "0.3.0",
+      "file": "npm/mr-software-feature-flags-0.3.0.tgz",
+      "integrity": "sha512-wfLEkjyiaAn3UwO8baeH3LELigiuoBrEq53Vz4RaI/vnlvAvLeFN8GHAbAdWHS/2D41ruaKjH1stv9lWzS8ZxQ==",
+      "dependency": false
+    }
+  ]
+}

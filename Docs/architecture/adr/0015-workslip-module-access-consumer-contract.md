@@ -2,6 +2,11 @@
 
 **Status:** Accepted
 
+**Current qualification:** [ADR 0021](0021-authy-customer-feature-authority.md)
+supersedes the proposed Saassy transport/cache for the installed Power BI
+customer capability. The six broad family seams described here remain interim;
+the always-on Foundation and native authorization intersection still apply.
+
 **Owner:** Workslip architecture owner
 
 **Decision scope:** How Workslip *consumes* per-tenant module entitlement and gates capabilities. It does not define the platform's entitlement store, pricing, or the customer packaging model — those live in MR SAAS'y and the [modular product blueprint](../workslip-modular-product-blueprint.md).

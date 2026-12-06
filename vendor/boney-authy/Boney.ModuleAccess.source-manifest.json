@@ -1,0 +1,1229 @@
+{
+  "schemaVersion": 1,
+  "kind": "boney-package-artifacts",
+  "source": {
+    "repository": "https://github.com/TBD-APS/boney",
+    "commit": "72092b56984ae4ea816953666f01362c822ca0a1",
+    "treeSha256": "13d84d1ff794ee79feeaf2df4091da370379c28e5626a22556f1ccdd6567c580",
+    "dirty": false,
+    "releaseEligible": true
+  },
+  "artifacts": [
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Media",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Media.0.1.0.nupkg",
+      "integrity": "sha512-afyZxkGLIIFI+4QMcTs0qOpK4KUCrSgrRirI4XtGvXqISLOtiDKOYsBy/tGK6xLfptD6cvceyPlpCizvsQbyvw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "AWSSDK.Core",
+      "version": "4.1.0",
+      "file": "nuget/awssdk.core.4.1.0.nupkg",
+      "integrity": "sha512-hRethHdMn0vBQ9Zn+2Bs++VShgRsBIH3kEmDpca/Y500I6fMwZ+G7PUKOnvjOFBK2NZCBMNy13F0q3+v6ESQ6w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "AWSSDK.Extensions.Numerics",
+      "version": "4.1.0",
+      "file": "nuget/awssdk.extensions.numerics.4.1.0.nupkg",
+      "integrity": "sha512-6B8KUJU8yy82wQ2EPNjrynPmTmMG7YmRtuGVAmZ7hLFDHbfsL/8TVYdXw9cMCaaoay4htPDHqV1qFxLHqpAiFQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "AWSSDK.S3",
+      "version": "4.1.0",
+      "file": "nuget/awssdk.s3.4.1.0.nupkg",
+      "integrity": "sha512-RoGB/t1sF2vUf81xNZl5RkNVTrftyXVFMN9WRxx1BiU4BdFkV2T2KRfV7GBbP8Al6Au4MB7Q3CD7qQm0Den4JQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips",
+      "version": "3.2.0",
+      "file": "nuget/netvips.3.2.0.nupkg",
+      "integrity": "sha512-ErCLv+KfE6oLyP+QQ5Sa3eASB5R+KtY48ryCrz7L4uYqGENy9JYW7w9X+0ThBdABqtsRHdTDtQjTgFXYsT9u2g==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.8.18.7.nupkg",
+      "integrity": "sha512-Bvbal53OoqzSB1E9m/VT+cNb3p0JHRGhtpoMLD6/3SwjQvFadic4F5+Wsh3NTlBEWGaGwCil6o7mqX8VB2iiEQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.linux-arm",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.linux-arm.8.18.7.nupkg",
+      "integrity": "sha512-YASjhQwJR/w85YjQPdWyTXcJt8zCRS/wxLV66WaJbgcOyQbQEfu/JZvwhRmIuEvi0HyFH7BTemcW0s+K3dsABQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.linux-arm64",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.linux-arm64.8.18.7.nupkg",
+      "integrity": "sha512-uNYly4bF5z/TK8eMo/1nLqhiyarE6IPP82qD496NjABZdAT6VFNbzjvhvYhUz2FholFvp4tzchlSBpNlttYJJw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.linux-musl-arm64",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.linux-musl-arm64.8.18.7.nupkg",
+      "integrity": "sha512-AI9MRnKALF9pH34kZUA6wXCcLM6GhQyVG94k9xVLbhLjXTlUvKGmsLxtlhXc3Ba8G6bpP2EPD+3npG5DG5tB3w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.linux-musl-x64",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.linux-musl-x64.8.18.7.nupkg",
+      "integrity": "sha512-Rb4BatBaIYI9ZP3XOKNxjqb4ubJ30ykeDvbWXlkVFMOxc6am5REO80iQ7JV+Q1opc7hz9Uhoy+2Sc9lB3UH1lQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.linux-x64",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.linux-x64.8.18.7.nupkg",
+      "integrity": "sha512-5yly6MXfWZjgdeAttlA+mmGtmTxm2j9JXnIVF85QebOQC/OCMxKt76pTfAreFDSKUXm0yE5B8LYjA6R9HuUpKw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.osx-arm64",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.osx-arm64.8.18.7.nupkg",
+      "integrity": "sha512-DaJvA8i4qvU1dpHGuc6OELE5v1kLJRczAJdEpx2iEcOK88S9hobfJrhwGw62f2fpNakSEPaXpw7ikes547qFCw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.osx-x64",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.osx-x64.8.18.7.nupkg",
+      "integrity": "sha512-zD2oDH8xn9LS8Bk8IFUP3+Ef/jaz7tDOKzpqM0BBqlqkX2zUOCpqQ3qZBDvWMMCIYbhSk7N5RzngwPqXzF8TNw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.win-arm64",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.win-arm64.8.18.7.nupkg",
+      "integrity": "sha512-60ubHhGKJMdBDEFrKs2qzOJBmw9ktLal6FUK4s0EapUlEjXqGL8tv2GgKcmbk9pdML8nleMNZ+otGlAAV8bXmw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.win-x64",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.win-x64.8.18.7.nupkg",
+      "integrity": "sha512-+5n49zWNQRvEjogrJ1WAI6O5ZRmgqMyUF6rFBeMBsFZ1ScK4ftgzmdr/Tre+XMCuPIECYe+j/cPSyx3xw7S+Sg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "NetVips.Native.win-x86",
+      "version": "8.18.7",
+      "file": "nuget/netvips.native.win-x86.8.18.7.nupkg",
+      "integrity": "sha512-3np48PonV5rgyQNbPzhpMF6P8tICrfdHWTwnmWCi23hbIK2Vn2xifM3W9OwMFPiVBxH8OZvMeY77vG0HRtm0gw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "System.IO.Hashing",
+      "version": "11.0.0",
+      "file": "nuget/system.io.hashing.11.0.0.nupkg",
+      "integrity": "sha512-5CPwlW8hGcULISbXQazTgu3QbWDyTXoa9N3oDXj2ZDcDxJY3xBzsmXQ8t2AUyT4mROgKaztG92pGKe7aE8cS4w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.ElevenLabs",
+      "version": "0.1.0",
+      "file": "nuget/Boney.ElevenLabs.0.1.0.nupkg",
+      "integrity": "sha512-ixGuF0WkxFCMBdq6tB3ylGNbBboQzCHeV1UhKczABwzOk1crdNUvzL6blQBqUVeD7b5lUtMdTaV3zWqfTs6SOg==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Comms.WhatsApp",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Comms.WhatsApp.0.1.0.nupkg",
+      "integrity": "sha512-7yIDpZEvj9WKxEOGa82GR1wZkAMYNoCmZELmmMjYTTads2Y5eya4XrXzbBR2XWCul6WeTWs9Gg3Gok4BbmAy/Q==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Automation",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Automation.0.1.0.nupkg",
+      "integrity": "sha512-ykJ8/ED0K+O11LxNdn2vSZvyWXFa3aKjyEZzBr9KsYUke3FIMjQCbYwr5EuqVj485MEmapGAwpS4RXIJLCaFWQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Planning",
+      "version": "0.2.0",
+      "file": "nuget/Boney.Planning.0.2.0.nupkg",
+      "integrity": "sha512-9IJqX0PQUJkcFAM69YMVywaZq74ysmL7CeqeG0dB4HezeXW3z1E+omU7+iKgd38Fn7fSQ9PMv6hp9KVl/R5RBw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Fulfilment",
+      "version": "0.1.2",
+      "file": "nuget/Boney.Fulfilment.0.1.2.nupkg",
+      "integrity": "sha512-f/Ek2Jhj7pC4RW8332epUssWmvTu+lh5KQVnJZY/obEjvrhiW/w2i202ixa/mShXnwORvzpHAGZVeObc6SzsrA==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Economic",
+      "version": "0.1.1",
+      "file": "nuget/Boney.Economic.0.1.1.nupkg",
+      "integrity": "sha512-70eweeY4Qlgdiuv51p/VXu7AfyrVn43LM9kvNakOMO19z9HChL5feggmOhthLHleXk/X6BireMPN+rkHQ8MaJQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.YouTube",
+      "version": "0.3.0",
+      "file": "nuget/Boney.YouTube.0.3.0.nupkg",
+      "integrity": "sha512-oUF1J6ewoZlTKlDehUho3xuiRoI4l2LKso9FrSTLXO3ChojH6sMPDEOoeAx3GXxzqpoM7vT4wS/CV5uwrUS8oA==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.AspNetCore.Authentication.JwtBearer",
+      "version": "10.0.13",
+      "file": "nuget/microsoft.aspnetcore.authentication.jwtbearer.10.0.13.nupkg",
+      "integrity": "sha512-AxUBSV4jRTHkQqJ84nFOufhvqHcjVT8FqgDp3gUPQlFAxixWgFyhUgdZtO0pRS53hxmd2ivh2nIJ6BT12n3uqA==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Bcl.Cryptography",
+      "version": "10.0.2",
+      "file": "nuget/microsoft.bcl.cryptography.10.0.2.nupkg",
+      "integrity": "sha512-rbP/krRdXXVG10QyWH0rWa5+0qP5Rob8VZDKno910kHnDcmH9XdFbBtdedO5pVVlpA1y2MXWx360zLLNLctJ+Q==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.IdentityModel.Abstractions",
+      "version": "8.19.2",
+      "file": "nuget/microsoft.identitymodel.abstractions.8.19.2.nupkg",
+      "integrity": "sha512-ASRJB/oHIKh2N45fTt/t/+p2WaKxWUfvjTrHUq2N39mON6wJTQTX2gwfZOtwWBM4FZ9I7uNi8rFNaynXbMYNsQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.IdentityModel.JsonWebTokens",
+      "version": "8.19.2",
+      "file": "nuget/microsoft.identitymodel.jsonwebtokens.8.19.2.nupkg",
+      "integrity": "sha512-9kokzW5MVsHjANELTihcvrI48azhzhdFQW+oaEce2rD/sGe5Vf57BRQdXFIyDoWluxYh3vhe8aLQ3mg3BP983w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.IdentityModel.Logging",
+      "version": "8.19.2",
+      "file": "nuget/microsoft.identitymodel.logging.8.19.2.nupkg",
+      "integrity": "sha512-15BrxnYEFaE+3svU/8GB7EYQkOd+x0UdlqmNFoV3gY6vN/u4dg10NuXLoDSSUhxHPdc01cvKeoztwGvAw6Vhng==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.IdentityModel.Protocols",
+      "version": "8.19.2",
+      "file": "nuget/microsoft.identitymodel.protocols.8.19.2.nupkg",
+      "integrity": "sha512-+OTRiYr9kxDvuGaNtPblS0ZlUcMmgF07YkPa+5lZ1wL7OXnXDeym29XQWiuKnimfnhkO7T4imtkA8dy46p44OQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.IdentityModel.Protocols.OpenIdConnect",
+      "version": "8.19.2",
+      "file": "nuget/microsoft.identitymodel.protocols.openidconnect.8.19.2.nupkg",
+      "integrity": "sha512-JMioo0XfC6Gk6Ui5Sbs9lSzkFkp78vjcxb7qtzRgK3k1BXB8Baegq/Sr/ROg00qkq99MsZZZt3mgDGdACFTv0w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.IdentityModel.Tokens",
+      "version": "8.19.2",
+      "file": "nuget/microsoft.identitymodel.tokens.8.19.2.nupkg",
+      "integrity": "sha512-4rGCcWWvktrOG1esOPr2DMLJpxl9DjIAD943L8C8K8Rcsq30vnOG0IcFMlckuOMots/FHNSUJDxqsmo/EG6eBw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "System.IdentityModel.Tokens.Jwt",
+      "version": "8.19.2",
+      "file": "nuget/system.identitymodel.tokens.jwt.8.19.2.nupkg",
+      "integrity": "sha512-DXewKSmxxRBuvUOd2aG/TAZafCVR6VcqLD0AJAG74wwoDLqukwTPGa0I2SOItZdhXuz43Mfiog1BSpHAC8SVkg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Billing",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Billing.0.1.0.nupkg",
+      "integrity": "sha512-pELXK94iyVkVxZdyBFTKVbF6ubR1FoJZ5buLgZbGFDRlXY1vrUA8kyNDuDwgK+/UZb5ZoS8IIi+aLnEIiwSG7A==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "version": "8.0.0",
+      "file": "nuget/microsoft.extensions.dependencyinjection.abstractions.8.0.0.nupkg",
+      "integrity": "sha512-lLwF7Sl1UQlWXZzfyQEIfuH6CDAt2jkxBryaC9c4Tw3CtsLxI8G9U/zga6vb+oRdxtIqFjxLBkbFJR3MWurCgg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Logging.Abstractions",
+      "version": "8.0.0",
+      "file": "nuget/microsoft.extensions.logging.abstractions.8.0.0.nupkg",
+      "integrity": "sha512-UKCt2W0w2QWA+44ColzqCqFfTSJ0Qnm1rP4YzIVot0QCqgYtXbE8xYh6CL/STgfLyIsvwQ7o7sLDft87zaf4pw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Crm",
+      "version": "0.1.9",
+      "file": "nuget/Boney.Crm.0.1.9.nupkg",
+      "integrity": "sha512-RiSRGX/u339+nT9RfKEzZsf1BopCqUPJqs4TMyRPtNQNsms9JgKlSlFRStUSyOD5UpGRQ/MWbOJ0stVh6Ai4FQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.CustomerPortal",
+      "version": "0.1.0",
+      "file": "nuget/Boney.CustomerPortal.0.1.0.nupkg",
+      "integrity": "sha512-ngCY3DnP3T5QJtuudhP4V200xPpb0bVV8+w1WuuS9APHebhEtI7iakOKe9IeiquN9NM4TMD05gAAkxijytQo5w==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Comms",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Comms.0.1.0.nupkg",
+      "integrity": "sha512-2CYhyx7+CWy1lqCmolevrp/FOkWcepChQzNzPibPhoXg7LuKKhm/u36BF/W77z0Xzk4TaOO+dmR86QZZslCUSw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.DemoData",
+      "version": "0.1.0",
+      "file": "nuget/Boney.DemoData.0.1.0.nupkg",
+      "integrity": "sha512-H9F7tyj7Kz9a5Ri0F3WBMBYEWP53ZZn2jY3+OAaVRMOOobayZURHVhwrh85UcOn0eHMwpy3bt3gxpP/0j/qlDg==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.App",
+      "version": "1.0.0",
+      "file": "nuget/Boney.App.1.0.0.nupkg",
+      "integrity": "sha512-jopqrhUW8MzCkJTjMxfxlKar4AUfiy2/YdwM3eLdlZBOvZXnBsuiuWXgly1GlRkX89KrvOQ3qyRU2oCq6PRQRg==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Workflows",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Workflows.0.1.0.nupkg",
+      "integrity": "sha512-Bd8EIJe5ci2wEiCG6vXQS2QWN8Z3Eflif7ShzqZECuCs4kQAQQ/UKofaA5vjDP0ZSUfv2BEgYCJCO1IyPzbUSQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.AI.Abstractions",
+      "version": "10.11.0",
+      "file": "nuget/microsoft.extensions.ai.abstractions.10.11.0.nupkg",
+      "integrity": "sha512-uCGFTvae/ZLMVdARRH0qVxCRKqfn8ynh4wyOEwlNTKcHTq9pqowdELTWOqL+iCdxgqgapCPumCq1E+EvLrcFlQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "version": "10.0.13",
+      "file": "nuget/microsoft.extensions.dependencyinjection.abstractions.10.0.13.nupkg",
+      "integrity": "sha512-sqnzVqf7TBGwINY7FQdWkE76L+wjOJlTLo6Z+CW9oeiWATGt7c8sT2yLt0nTNiACtS75XgX99Q7bFLlMDt9KMw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Logging.Abstractions",
+      "version": "10.0.13",
+      "file": "nuget/microsoft.extensions.logging.abstractions.10.0.13.nupkg",
+      "integrity": "sha512-Y3oe2I5CEKRytcK6YOWFZJJOFFykrc9GmjSMWJ+Em0Z1XGGOMXE0Z+5xWmeEoc2pZHGz50YDFvosOaYypYerxA==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "ModelContextProtocol.Core",
+      "version": "2.3.0",
+      "file": "nuget/modelcontextprotocol.core.2.3.0.nupkg",
+      "integrity": "sha512-jnCDayv+LWLfXWbi3dHsvru8rtcksCfA2Fe/Lol1AbvsManxJKlpf/8bAfWQyCcFGUqv7ORqq4Xn18m5mUZmQg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Thread",
+      "version": "1.0.0",
+      "file": "nuget/Boney.Thread.1.0.0.nupkg",
+      "integrity": "sha512-5FA1R0NmLPMZ0fnT3BTpYMe14MaPYPZndMkM0xL+TaeXGgUq/+Z+G/ZEznbXxmGaLVOOn13VWIe3n32DDyADug==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Superadmin",
+      "version": "1.0.0",
+      "file": "nuget/Boney.Superadmin.1.0.0.nupkg",
+      "integrity": "sha512-L7Nyd4+efLhjSkxozfBc+mpapnEPplxRx/q/CZpwQY2NmbOfMgNnRbEC6TuV7waXxncPtpGWkF2L1u5Jnu+DiQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Deploy",
+      "version": "1.0.0",
+      "file": "nuget/Boney.Deploy.1.0.0.nupkg",
+      "integrity": "sha512-+JQZaFO6G3oXZMkk9J/sYI7qI7VCwAKpzI7ALVYmdJXF7fV5qSolcCQAT52XDTeoJWTqAPDubH8NK4Rfy/zXGQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "MrSoftware.Auth.Passwordless",
+      "version": "0.1.0",
+      "file": "nuget/MrSoftware.Auth.Passwordless.0.1.0.nupkg",
+      "integrity": "sha512-T37FZ+IQRxax4l5adfzDIxQ9fYA9khrQi6xcX+Dw+cbO0vg2adA+uPi4TIZSNksG3IiF4ctSKDzYA01XnUbFwA==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "MR.SAASy.Infrastructure.Resilience",
+      "version": "0.1.0",
+      "file": "nuget/MR.SAASy.Infrastructure.Resilience.0.1.0.nupkg",
+      "integrity": "sha512-30BnUwQ4wkALWRsieUs2Ig+XzvDOY8VdE4NxTBX9TOGQ1971S40L+98zusZuPJv0XSpnAXRmeCVkO6SvO/FPUw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Configuration",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.configuration.10.0.0.nupkg",
+      "integrity": "sha512-cUi/56QZA0Idt8SeyMEsjHkXX55smUqGnWDstFo2BoaKoEKbHY5/eOMqiVGTsc6OdsXq5Jy9fSLOORhhkS5LNQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Configuration.Abstractions",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.configuration.abstractions.10.0.0.nupkg",
+      "integrity": "sha512-Y8QH4IjWknpk7NhN3qfodzXFFk6k86h3Q1um3h816DofDVZaIXnKfH6q3rz8zFBpKuzhDgISp8PVgDIpRGxuFg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Configuration.Binder",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.configuration.binder.10.0.0.nupkg",
+      "integrity": "sha512-bH+AO/Klr68TI53UlfjyVmPjb65C14QEFmGcE5ds/SlN4sS0coIGGU3Qs47oMQiagfP2PoulNsYNG3/VuXaR0A==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.DependencyInjection",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.dependencyinjection.10.0.0.nupkg",
+      "integrity": "sha512-jKVOffyzW7yqmikvAQf69oCKjPlMiHmnqv4xroQRdNKQCYlUIc4rvJv6/YbQyqvUArvrzITxlhd0dA3MFVIpuw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.dependencyinjection.abstractions.10.0.0.nupkg",
+      "integrity": "sha512-R1JUmDhx81zXARj7/3QwSexiO9lNE2PBPXyK47sblSGIOl4Jd60iLY8wtmJ/NzhpXtPBiSOTMn2KFYuf7QaRIw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Diagnostics",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.diagnostics.10.0.0.nupkg",
+      "integrity": "sha512-+/sUzO4o+mDmo6HFIITzWMsm5Lu7z6/rifZL90ENE63hDAa+zPUa65A9zBGQRTZGpouZsHUDnqTbvCpCwR1Frg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Diagnostics.Abstractions",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.diagnostics.abstractions.10.0.0.nupkg",
+      "integrity": "sha512-8dkT57qrPe80rEjtkQpo8mc6Z4cx1LkF0LbDF0h2uGUgQFJivXquaEpJVyMYGpDZnW9LprDN7IAqf7M18bwF6A==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Http",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.http.10.0.0.nupkg",
+      "integrity": "sha512-AqyJ1p9gob9acp7kHHqBsRYJhdtTeH6YLiDExuBkFpBpo/wi6g2DsB22ggDqR++HJymhL8DkKAXhVpIyA4twrQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Logging",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.logging.10.0.0.nupkg",
+      "integrity": "sha512-4U8pXWCPfYUj/65LYjWT4eic4+bQTV1lO0X6Omw87AM8bp5FISmXRWFTR/8HHCWK6JitWdcnQjXkqVX8tk2nKQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Logging.Abstractions",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.logging.abstractions.10.0.0.nupkg",
+      "integrity": "sha512-CElGLz6i7loG2KuKixPwXzz0Zt5m67xqCpysS+/JHOsYCuA8QgiasMp6Jsp/5bTtGo9z4jXhMI2Zl8lSnDad0Q==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Options",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.options.10.0.0.nupkg",
+      "integrity": "sha512-olgvJlmRKzxNWACXtbRTNQBSj9IvAHQzJthPFZbHRULVVRg1wK98lWp20zUWGCePPtHEERkKg2O5G6RGZ1CzYw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Options.ConfigurationExtensions",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.options.configurationextensions.10.0.0.nupkg",
+      "integrity": "sha512-E22PBySOcYXl1o1qMM6MnMLu9Hb75sCVemGuy/7uuWVFbByZ0d3FHmZiH41j9P5Izi35ZuvsfTZPUkLhrgV6gw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Primitives",
+      "version": "10.0.0",
+      "file": "nuget/microsoft.extensions.primitives.10.0.0.nupkg",
+      "integrity": "sha512-q7BfP5mrTfRnuM0qBFh+VWpXauE8LTzXtIL1SZg0h/MyOYGLKnsPPbXrRR0odHcYxA5On3IQdKLdqTOMNAk7bQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Polly",
+      "version": "8.7.0",
+      "file": "nuget/polly.8.7.0.nupkg",
+      "integrity": "sha512-jdIKLZskjeEHbbk1TA19CScaKxQJ2QDafdxFUMqYm5nTK7OhMHP83zhOJA3s/wPZEjFUsTZbSOLOCEWo7f1V+g==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Polly.Core",
+      "version": "8.7.0",
+      "file": "nuget/polly.core.8.7.0.nupkg",
+      "integrity": "sha512-3GWahyTlj/qJHsUSW6IkkVhNJurnjEPPiRrZAIf74rmM2/Afncb6oqWi4XS8USoMhYoQ60WB+Es4KWBRXgjkNQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Polly.Extensions",
+      "version": "8.7.0",
+      "file": "nuget/polly.extensions.8.7.0.nupkg",
+      "integrity": "sha512-K2AjuTG/w0jhUFjmKN8CSF0QxmaFGxgN7eoKYVeC5PvMVMC5c/682rke+MOODJgKsQ/WoYTB/i0lRm1jJz40Tg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.ModuleAccess",
+      "version": "0.2.0",
+      "file": "nuget/Boney.ModuleAccess.0.2.0.nupkg",
+      "integrity": "sha512-0cCcmXqwnw38FTsb9iPBngot22riGmoupyjAwCkgUXd52RJnRveiur6hMXlTEADyV6DQvA/fbh90yqLxAII0Fw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Assistant",
+      "version": "0.1.1",
+      "file": "nuget/Boney.Assistant.0.1.1.nupkg",
+      "integrity": "sha512-PrpreBQwMOmbwKPWvJWfQ+p+XQ6s1QB0YeAB+xXx1n9VWd3vrKFsYBPQ7If0V5CoVfA4aWyAJrnv6n622lbnJg==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Grounding",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Grounding.0.1.0.nupkg",
+      "integrity": "sha512-GdmQtJROqqRbQcX3ifRYmSaUEcU26NiKRPE4wCDv5KYNCcxAPh2JPEAedLUz48EQjws4TJn3e0JUQgoIkAKn3Q==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.FeatureFlags",
+      "version": "0.2.0",
+      "file": "nuget/Boney.FeatureFlags.0.2.0.nupkg",
+      "integrity": "sha512-5nCAtrUN5+E4sApcm+FVbIk3kzsK5+IXYRilKGOC7Y9MhysCHehb/kHjNoDFBctr+7jjFQl6YllrSMTd35bXBw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Audit",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Audit.0.1.0.nupkg",
+      "integrity": "sha512-fZlkGR170RGzzBtgL5c4YvZUmO3Cy4Wja0IxF0MYSwODiOkTXzYNiHl/Pu8gPGTZG8082urGselFKurtDUJoag==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Transport",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Transport.0.1.0.nupkg",
+      "integrity": "sha512-f66OTbenNAWaXje9dSh9SvqRAfA09EhvMrT65i5kFlJnpGgqo9/eB/z4Z+5320DIg3HrK71gQ+gUQobTKDQnNA==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "MrSoftware.Shipping",
+      "version": "0.1.0",
+      "file": "nuget/MrSoftware.Shipping.0.1.0.nupkg",
+      "integrity": "sha512-wZ+RFsS8LO4fcfmnhtn+c5F4f12PXA+ekWenZiqUTBRppW/ZwGOnJ4b8QYd5S6dyjJOcqr7v7epKoug+ClTGOQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "MrSoftware.Shipping.Vizion",
+      "version": "0.1.0",
+      "file": "nuget/MrSoftware.Shipping.Vizion.0.1.0.nupkg",
+      "integrity": "sha512-3ioA1qOBGA7C4TcrDKqZojSrBH/RMC4RQH+4WLHAKBxF2iYDpVKGiVFqAzvYLpPcXdFvV5nv/pNVqOT5cTtvsQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "MrSoftware.Shipping.JsonCargo",
+      "version": "0.1.0",
+      "file": "nuget/MrSoftware.Shipping.JsonCargo.0.1.0.nupkg",
+      "integrity": "sha512-BUPNZw/RQbOgoUIpfwLEHm0BJmDin2sYSH249msOm3Td+Ggi6egdHfn4GlJ1qPldzQN+iOzHIUMolrrLzNC6Tg==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Transport.Shipping",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Transport.Shipping.0.1.0.nupkg",
+      "integrity": "sha512-O2G710pSCM7bMnXxeky+wB91lhY/K69tAIuyXyoDS9drbv5Ll4hsN4SIsS8BWqJPrW99gQ6VnidHZt6qbTaJzg==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Logistics.Contracts",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Logistics.Contracts.0.1.0.nupkg",
+      "integrity": "sha512-GLgm0o50/sq2gPOLdlcNiLLofi3SJlMRvZpWSuCQoZ/HDho9gYe/xMw1dzpnvace2pih1jkMARc16Tg04jXUYQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Integration",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Integration.0.1.0.nupkg",
+      "integrity": "sha512-Pgp6FBoal66+vC6OBca7RAZWB9oogaU0cQg5pLAcvbeQuxQ9Jj1rZpZ8tTFRbe+pXJHHNKmt2wr9SIijB5q4uA==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Mcp",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Mcp.0.1.0.nupkg",
+      "integrity": "sha512-7hGcij33WEh824x6VGcOQBzT/ke49Yr7wVFErc+Lu7G6meF9q5sdyyKpNXiNCuN7FOXuP4NXz7kbvXQ5GfSltw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "ModelContextProtocol",
+      "version": "2.3.0",
+      "file": "nuget/modelcontextprotocol.2.3.0.nupkg",
+      "integrity": "sha512-dLLvWbN5l4dhZHRsEn19hiNfHkEjPZw+hl1m9jFdBgEWZsfqPQYmKeirDREu97CtiX8sGM97lNSr3L4F9Sx2Nw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "ModelContextProtocol.AspNetCore",
+      "version": "2.3.0",
+      "file": "nuget/modelcontextprotocol.aspnetcore.2.3.0.nupkg",
+      "integrity": "sha512-SUUadBRdPLetJNB8S+yFxFwXa/tV5zNVb6IjBKgfuq4DxXs4kyn+PYuHLY3t1OV0lHtDhVOX9v2ZtPye2U4qxA==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.ProductStarter",
+      "version": "0.3.7",
+      "file": "nuget/Boney.ProductStarter.0.3.7.nupkg",
+      "integrity": "sha512-mXZO1trl3HoY4pIT9RsmeP/ZgYHlXiCLuf/YGSsE5z8868huI5ecYMA9XngJs+vtkbQaIoiP1eb3Le0Qwury1Q==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Maps",
+      "version": "0.2.0",
+      "file": "nuget/Boney.Maps.0.2.0.nupkg",
+      "integrity": "sha512-FBPn1ilO7vTmtUzu1yox8JwWBjeikIehcxKuJ4H2wxbNKrz8F4Eyp/i+wrpXosHHobMCgalU8dZUuBpNXykELQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "version": "8.0.2",
+      "file": "nuget/microsoft.extensions.dependencyinjection.abstractions.8.0.2.nupkg",
+      "integrity": "sha512-uhlg7xEKxzh6Kgbu/ALFnOV7D+WLPgzMt5scjyFQEFxdH0tl4O2V/1DXDygUKRfGpzW4P05UBrsdj53R+WNdfQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Logging.Abstractions",
+      "version": "8.0.2",
+      "file": "nuget/microsoft.extensions.logging.abstractions.8.0.2.nupkg",
+      "integrity": "sha512-+LnfP6e4N8tfL6U6hr/Ucnn4G8My21W4u36hT1Xf4hWPNR01GZwMwOAcc185Te0qOo8chcP/bqHDq3hb+/Ni/Q==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Npgsql",
+      "version": "9.0.5",
+      "file": "nuget/npgsql.9.0.5.nupkg",
+      "integrity": "sha512-lAEhN3OVXXQSmHpa74iLnOtvlGiE5p8eX8sER8rGzqW+Rp7O6HY2nXKpHT8tDvnXsvswgcRnaNz767bqmeAYOg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.DamageReports",
+      "version": "0.1.0",
+      "file": "nuget/Boney.DamageReports.0.1.0.nupkg",
+      "integrity": "sha512-xzfaOS6BpjA6L7mkbwdTF9G+8axUGjowJEWeY4IkXGAv6d7IeSSuP56UngcPCvTl0Um2Hswo9mfZIQz6zI0XOA==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Documents",
+      "version": "0.2.0",
+      "file": "nuget/Boney.Documents.0.2.0.nupkg",
+      "integrity": "sha512-QeoteGpyavgmr14bCKVzXBvrxuOzVbMNUS9+W6EmkZuymE/Gt/j+HGg0/hVRr17+vPpZcmCaaL8x5bXdzKoD7Q==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Boney.Comms.Outlook",
+      "version": "0.1.0",
+      "file": "nuget/Boney.Comms.Outlook.0.1.0.nupkg",
+      "integrity": "sha512-wFZZWxZ/DeXAeYQc1o5v1AHUWZCoDRUuHzYPf97XMkHZBpuZlYqFZ6OcLQewIbouCv9QsHMiF1mgXi/wro7Ssw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Azure.Core",
+      "version": "1.53.0",
+      "file": "nuget/azure.core.1.53.0.nupkg",
+      "integrity": "sha512-fmjVvweNJO11msJ1M5Jyu8b/+AqEGRtMzo4GRs8lcmN24n38nUmHBsAktR94aPjKeeQdAP6uMFzfVuJZ8/n4LQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Bcl.AsyncInterfaces",
+      "version": "10.0.3",
+      "file": "nuget/microsoft.bcl.asyncinterfaces.10.0.3.nupkg",
+      "integrity": "sha512-UFOLWf3uBrCNp/TsJNNQlGn4/9gitK4nvoOsdwnBmaAhY5LeZ0KmlytvdVWMNt7S6fiuBdSn+5DTwTg7SIf6Zg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Configuration.Abstractions",
+      "version": "10.0.3",
+      "file": "nuget/microsoft.extensions.configuration.abstractions.10.0.3.nupkg",
+      "integrity": "sha512-CatW4LafYSa+OgAIo9Ecn25egZxKHKBlVBzzz67KXtgsUrdYl8FNCXlcDnAiZzyCjvwVAorDOT41U/cC0nhQxQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "version": "10.0.3",
+      "file": "nuget/microsoft.extensions.dependencyinjection.abstractions.10.0.3.nupkg",
+      "integrity": "sha512-lny2Zd8gO8XmCYenfS7Prnul8Sa55ZX+Mu/fryKozuAlBJI/vziFTYsFNV25BRlDg+i9bvU7+cv6yj46ffE6Qw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Diagnostics.Abstractions",
+      "version": "10.0.3",
+      "file": "nuget/microsoft.extensions.diagnostics.abstractions.10.0.3.nupkg",
+      "integrity": "sha512-GeVz4YaeCy6F+7NWMXO82NRb42o8sr4Cvi8kzDUEitwjh2l+fAF2xlNK2SfoAfRUsV+NpnS1lYi2xWQyTKS5pQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.FileProviders.Abstractions",
+      "version": "10.0.3",
+      "file": "nuget/microsoft.extensions.fileproviders.abstractions.10.0.3.nupkg",
+      "integrity": "sha512-Tbl9+uELXZ9Bjqk14L7QLLmZGxTxeEje9utKSnOZ0bWjze+M5a+fn47X0YoSd007AGSBZcIfx2pQRQKvMfCA5A==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Hosting.Abstractions",
+      "version": "10.0.3",
+      "file": "nuget/microsoft.extensions.hosting.abstractions.10.0.3.nupkg",
+      "integrity": "sha512-aAXnRgLXIG4a5UmIxMh8ocKv5hksum/yusmGTIXpWVUbbFKoRSkJGkTKisjgNkvPxSyBitHfTP5GU5nb1tcLrA==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Logging.Abstractions",
+      "version": "10.0.3",
+      "file": "nuget/microsoft.extensions.logging.abstractions.10.0.3.nupkg",
+      "integrity": "sha512-umN5WAsuYBJhIRdq8WcLmFp9DrdkyojdIZiX2B++JcO085MrBqMqxbuuL73MSrWW0Ah1TRBKIi7I3uSm/cNZWg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Options",
+      "version": "10.0.3",
+      "file": "nuget/microsoft.extensions.options.10.0.3.nupkg",
+      "integrity": "sha512-2ZMsRiV9vAOaHszrcIaLqVlZCifg3HdGZjoo2KrvDoNIhJv1coKh/xk/wHG+v+57Zs/RKXXsZeHJnTgfXDnyJw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Extensions.Primitives",
+      "version": "10.0.3",
+      "file": "nuget/microsoft.extensions.primitives.10.0.3.nupkg",
+      "integrity": "sha512-BliYZ5z45/DB9TIYGrBEOQIhjp6La8Da6Smhc9CSdv6ddM1Su5Di1sWfCvX1XM+6pBXpJULB/ujQfiHRYw6Xww==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Identity.Client",
+      "version": "4.83.1",
+      "file": "nuget/microsoft.identity.client.4.83.1.nupkg",
+      "integrity": "sha512-aSrl5rlhou9xt0eph396fwRgoD+fsu3A+n5NRXpUGaD1ZK+uU8Ypa3514KsrHGGz9iGp1W6ZlFuwR7Atz+mivQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "Microsoft.Identity.Client.Extensions.Msal",
+      "version": "4.83.1",
+      "file": "nuget/microsoft.identity.client.extensions.msal.4.83.1.nupkg",
+      "integrity": "sha512-+StSqQV+9BenjdxQFO2XPVPTfaQ3ywy5R9KaosF5vRU4cUyEhzeDZ5ww6MCqsddMZZzgau1Lby2jqq6ExSLh5A==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "System.ClientModel",
+      "version": "1.10.0",
+      "file": "nuget/system.clientmodel.1.10.0.nupkg",
+      "integrity": "sha512-YP7rIDHF72Hi8YWrwqPQUnsr+Li01FauSxQbjZjxAra0YDmUiF/qLkDI3zwCXbQNYiJ4AiYRmG+7lBlQ2NzaGg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "System.Memory.Data",
+      "version": "10.0.3",
+      "file": "nuget/system.memory.data.10.0.3.nupkg",
+      "integrity": "sha512-9yb4RTk8gVIUrHdV7xAwnNOqGhVwqh/z+kknF/TB6DfMNV31pqBwQ/Px7XSb3od1LJtWK5ipqqr4GbjADcK1Uw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "nuget",
+      "id": "System.Security.Cryptography.ProtectedData",
+      "version": "4.5.0",
+      "file": "nuget/system.security.cryptography.protecteddata.4.5.0.nupkg",
+      "integrity": "sha512-s/MFK8BvgtejZj5a8qAPDXEGBtWkpFX98qwQP/wqVa9CgIC7LrKHxDFdlN5x6afGAb0ZVBVGIZlCdBLnO2QjZw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/content",
+      "version": "0.1.0",
+      "file": "npm/mr-software-content-0.1.0.tgz",
+      "integrity": "sha512-Zp8QbRyW6hY/s2vOJV74q/ly+5xMgEi51S5ryTrGziOlCSAgAc0hwPtrENQZ4/LVt4/dtakWglE0oFz6l/A4Iw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/elevenlabs",
+      "version": "0.1.0",
+      "file": "npm/mr-software-elevenlabs-0.1.0.tgz",
+      "integrity": "sha512-r9m3jYV6wj3agBO7ImGQFC2ZWa1Dedfq9buFb0dyvovdLzLJNYqkKLTv11PoyGBBVOec1WoHsAdGIWn5KpZkGQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "boney-superadmin-screen",
+      "version": "0.2.0",
+      "file": "npm/boney-superadmin-screen-0.2.0.tgz",
+      "integrity": "sha512-O/yQRkd4qFgakoYs1g8RxnVQ7Ge20CAITiyaILJUe0I9Gq6iLRpFeHW7mMHRcmFPJuBt0CVojTrhaPQCJtAV7A==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "react",
+      "version": "19.1.1",
+      "file": "npm/react-19.1.1.tgz",
+      "integrity": "sha512-w8nqGImo45dmMIfljjMwOGtbmC/mk4CMYhWIicdSflH91J9TyCyczcPFXJzrZ/ZXcgGRFeP6BU0BEJTw6tZdfQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "react-dom",
+      "version": "19.1.1",
+      "file": "npm/react-dom-19.1.1.tgz",
+      "integrity": "sha512-Dlq/5LAZgF0Gaz6yiqZCf6VCcZs1ghAJyrsu84Q/GT0gV+mCxbfmKNoGRKBYMJ8IEdGPqu49YWXD02GCknEDkw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "scheduler",
+      "version": "0.26.0",
+      "file": "npm/scheduler-0.26.0.tgz",
+      "integrity": "sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/history",
+      "version": "0.1.1",
+      "file": "npm/mr-software-history-0.1.1.tgz",
+      "integrity": "sha512-GhhhbpD+X7LwPjV58kUQXhPoQIY//Hjdy5qaaW5tsoqQvEPUb8pOCCBhpAGvH/s7qDh7Tg162OjK9WLOmIoatQ==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/assistant",
+      "version": "0.2.2",
+      "file": "npm/mr-software-assistant-0.2.2.tgz",
+      "integrity": "sha512-9tPlmDylatB9x6L3IX9fwGPHgkv0I3CuhjcG6j6LTk6LDw0S45N/OJ/y9aBJyBbSfMAWjhjd/EpRqwEp1IV3Aw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/product-ui",
+      "version": "0.4.0",
+      "file": "npm/mr-software-product-ui-0.4.0.tgz",
+      "integrity": "sha512-y1l+Z3CNHyxGJPWwjTMTLn7bRd3fkB5pdeiaYNtcyJ6vYhiW00EFzFyQPyojhHPs8NBJI+sIGmF1161KwV+tYg==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "react",
+      "version": "19.2.6",
+      "file": "npm/react-19.2.6.tgz",
+      "integrity": "sha512-sfWGGfavi0xr8Pg0sVsyHMAOziVYKgPLNrS7ig+ivMNb3wbCBw3KxtflsGBAwD3gYQlE/AEZsTLgToRrSCjb0Q==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "react-dom",
+      "version": "19.2.6",
+      "file": "npm/react-dom-19.2.6.tgz",
+      "integrity": "sha512-0prMI+hvBbPjsWnxDLxlCGyM8PN6UuWjEUCYmZhO67xIV9Xasa/r/vDnq+Xyq4Lo27g8QSbO5YzARu0D1Sps3g==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "scheduler",
+      "version": "0.27.0",
+      "file": "npm/scheduler-0.27.0.tgz",
+      "integrity": "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "lucide-react",
+      "version": "1.17.0",
+      "file": "npm/lucide-react-1.17.0.tgz",
+      "integrity": "sha512-9FA9evdox/JQL5PT57fdA1x/yg8T7knJ98+zjTL3UfKza6pflQUUh3XtaQIHKvnsJw1lmsEyHVlt5jchYxOQ5w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "react-router-dom",
+      "version": "7.18.5",
+      "file": "npm/react-router-dom-7.18.5.tgz",
+      "integrity": "sha512-9HcfDMU6JJ/fp6gJZYGwNE6RknVGS4kBjH1HkNw959mCJi70TVwdipQWv2FEol9uGpi+SZTFtVpJPtEQfayeOw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "react-router",
+      "version": "7.18.5",
+      "file": "npm/react-router-7.18.5.tgz",
+      "integrity": "sha512-dTgvcXDOrLPrlLHrcZAqWveiK1hMSqN+rGAJzegP8HtmNkfRxOoshGWBNX3ZJ0cZjOHkRdlUJtaIhZMLLyGyPw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "cookie",
+      "version": "1.1.1",
+      "file": "npm/cookie-1.1.1.tgz",
+      "integrity": "sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "set-cookie-parser",
+      "version": "2.7.3",
+      "file": "npm/set-cookie-parser-2.7.3.tgz",
+      "integrity": "sha512-irZHtTqurLna57KQG/s+fzOwv/J6XSH4cs8M/vsrY3uCaQ3S6+QJguAH0WdN47SXlk82voMZ4naWMQf8fdEoIg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/ux-gate",
+      "version": "0.1.0",
+      "file": "npm/mr-software-ux-gate-0.1.0.tgz",
+      "integrity": "sha512-czFtDIVQoBPCgYRWkz09VJ4OitSd6Umuiks868tEPCeGoQ+55Abit0uhFZ7uzhyG0KwtSMDKFX6wwa4Of+4i8A==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@playwright/test",
+      "version": "1.63.0",
+      "file": "npm/playwright-test-1.63.0.tgz",
+      "integrity": "sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "playwright",
+      "version": "1.63.0",
+      "file": "npm/playwright-1.63.0.tgz",
+      "integrity": "sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "playwright-core",
+      "version": "1.63.0",
+      "file": "npm/playwright-core-1.63.0.tgz",
+      "integrity": "sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/feature-flags",
+      "version": "0.1.0",
+      "file": "npm/mr-software-feature-flags-0.1.0.tgz",
+      "integrity": "sha512-tduPFv3u6tQF/TvWt5wf3vaue9M8ywSoYB+kBca9SFP9UAvaPIofZhbXWXe6FES6HHRMTDcjdgQmmc8kJqzORA==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/honeytoken",
+      "version": "0.1.0",
+      "file": "npm/mr-software-honeytoken-0.1.0.tgz",
+      "integrity": "sha512-HZrRWTINAV1pxOomv8eH6AGYhk2UQadxWyYNJIYHNk5WK+S1IIZPlfeP2AV9ralt/IpGVLqFOEkUg3unfIp6DA==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "boney-authy-client",
+      "version": "0.1.0",
+      "file": "npm/boney-authy-client-0.1.0.tgz",
+      "integrity": "sha512-plxVWGMijaCUQ8ITQP6pKwCITvALW4xKIFyYEj1FNTGKiaZF6H1YsQSl4ZKY18HHKo8uFH/cgjzgR3zWo21Kgg==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mrsoftware/maps",
+      "version": "1.2.0",
+      "file": "npm/mrsoftware-maps-1.2.0.tgz",
+      "integrity": "sha512-m1N2oODbD/ZvLGjp9FXXvQgx4VCdMKPTqLhAGgqfR6JOklgHaA0ADLizQukUHmqPRIX4c5o5CrmcpXzY5s0k+Q==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/bearing",
+      "version": "7.4.0",
+      "file": "npm/turf-bearing-7.4.0.tgz",
+      "integrity": "sha512-utMyjTU5U3QfHWLRIKUAvJerCMmC6NLI7X6cmL6PA5+KYdzul/ymxL6CQrwJugrf9zt4Hnzvipwz0j5H1Yo87w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/clone",
+      "version": "7.4.0",
+      "file": "npm/turf-clone-7.4.0.tgz",
+      "integrity": "sha512-IfYnuil7XYJauy3crzIYEr26QkmBiTgFdGfYwUUe3S6dawX+lyb3vhuaYyssEPcCJq83g0G7hwxZy7141Mmzjg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/distance",
+      "version": "7.4.0",
+      "file": "npm/turf-distance-7.4.0.tgz",
+      "integrity": "sha512-ODkopQDG1m/U6Mx7OMmShncaCvneomwX3lZY1CDA7x40bhDdTTRYP/n/6LicZVyIO4/oK+aXkov4NOtWYthA2g==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/explode",
+      "version": "7.4.0",
+      "file": "npm/turf-explode-7.4.0.tgz",
+      "integrity": "sha512-kTWoryCTAiBwFvyJYNQWLJCaFx4bSRpyCjJWmuLoBEQRh9Fi4JLDEug+6JZxygMxCMWGXBH8/R3ICl+soLPFAg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/helpers",
+      "version": "7.4.0",
+      "file": "npm/turf-helpers-7.4.0.tgz",
+      "integrity": "sha512-7PAwLZqOdRzTI5g9bHvUwlloAXPDH/mlajtryk0tw4ZwGMtmXsAyF4QundsAMfy4u48Fyd3AUqMXY0SMxqJGWg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/invariant",
+      "version": "7.4.0",
+      "file": "npm/turf-invariant-7.4.0.tgz",
+      "integrity": "sha512-OAsc3qdNx+tRqzWmMNFMnVlWWACIqnYqIejZKvb2oKkKPYJJrURPXZ6OdrGD58ljJMolLoqwIZGSx3VndaEjxg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/length",
+      "version": "7.4.0",
+      "file": "npm/turf-length-7.4.0.tgz",
+      "integrity": "sha512-vQsJLuL7uy8m6HAMuJJKoiOHYY1de1Hd6mY/fM90qfu2RyIrkoF8J4bRUb72XZNCVnvob/eHpUMdhZeoUhSyfQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/meta",
+      "version": "7.4.0",
+      "file": "npm/turf-meta-7.4.0.tgz",
+      "integrity": "sha512-3cLUvlEyDuSnMSzrjhaLAEiYR8xhbfWyTVQlrlEw40xL81d4KF4PqUWbjTXKpXZStdYbet2GCurl79KMypNw6g==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/nearest-point-on-line",
+      "version": "7.4.0",
+      "file": "npm/turf-nearest-point-on-line-7.4.0.tgz",
+      "integrity": "sha512-eKTKf/qODIsPankYMZrNfI3LjLaVtQvYV/1hcj9kH/Zr3GfLUszevjhTRDZtMgTFrv8+awW3+MyhmN+PJGuLdQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/point-to-line-distance",
+      "version": "7.4.0",
+      "file": "npm/turf-point-to-line-distance-7.4.0.tgz",
+      "integrity": "sha512-2Egagkj3BK6SrcUxMBJ40PHhW/numknLsJQhlv4kl3d3t83HChhUtH2mXnhqcdi97V3jXSRV1SZIhZKc8TrwOg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/projection",
+      "version": "7.4.0",
+      "file": "npm/turf-projection-7.4.0.tgz",
+      "integrity": "sha512-ZS932qM+18V1UBvNlrNXUCD7mh9CzQqZzw/ElVtb0kAk6N00FYQ9bo26Cca08UZKXh3rZqG/e4eCK74JNGS4Zg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/rhumb-bearing",
+      "version": "7.4.0",
+      "file": "npm/turf-rhumb-bearing-7.4.0.tgz",
+      "integrity": "sha512-y5omgg5SqHwz46fZlra2/70z5eOKXSp/ZzRNIDYKJVYF5oNT2YbG9Z6lj4Az51bjqJQESXUoR6wRmFnpliIp0w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@turf/rhumb-distance",
+      "version": "7.4.0",
+      "file": "npm/turf-rhumb-distance-7.4.0.tgz",
+      "integrity": "sha512-29pFCftS/yxEzrYWB777I23Mob+yw9WAECJNw+uabbJi6fwFphJfqWApMXY2ZnudVSJFCGJbByVAHVDTvOGG+w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@types/geojson",
+      "version": "7946.0.16",
+      "file": "npm/types-geojson-7946.0.16.tgz",
+      "integrity": "sha512-6C8nqWur3j98U6+lXDfTUWIfgvZU+EumvpHKcYjujKH7woYyLj2sUmff0tRhrqM7BohUw7Pz3ZB1jj2gW9Fvmg==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "geojson-path-finder",
+      "version": "2.1.0",
+      "file": "npm/geojson-path-finder-2.1.0.tgz",
+      "integrity": "sha512-ngg+rxoUSkhjOpKaQ2VpuvY6v2o/12JF1JF09AUzMg5iOVJ2dKLfT4vr8NleEk5pVwmx3nANyH8rK8mCn90LSA==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "searoute-ts",
+      "version": "2.3.1",
+      "file": "npm/searoute-ts-2.3.1.tgz",
+      "integrity": "sha512-edHIFZh1Q0SUsu5G12gf3Y+Qu/fBcNzFZIniujHFjRBSS/3xi+hhk//Vsnt3CX/mwbt1FxbHYj3s6yVzYMCDkA==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "tinyqueue",
+      "version": "2.0.3",
+      "file": "npm/tinyqueue-2.0.3.tgz",
+      "integrity": "sha512-ppJZNDuKGgxzkHihX8v9v9G5f+18gzaTfrukGrq6ueg0lmH4nqVnA2IPG0AEH3jKEk2GRJCUhDoqpoiw3PHLBA==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "tslib",
+      "version": "2.8.1",
+      "file": "npm/tslib-2.8.1.tgz",
+      "integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "@mr-software/voice",
+      "version": "0.2.0",
+      "file": "npm/mr-software-voice-0.2.0.tgz",
+      "integrity": "sha512-L3oyTqrevJt52HgqXy3YI0Shg+VlkgIF1cOIFFbgcLNTjaWweGAg4D9bMZYywwr3lo5WwQdeutRvziZCBRq3zw==",
+      "dependency": false
+    },
+    {
+      "ecosystem": "npm",
+      "id": "react",
+      "version": "19.3.1",
+      "file": "npm/react-19.3.1.tgz",
+      "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "react-dom",
+      "version": "19.3.1",
+      "file": "npm/react-dom-19.3.1.tgz",
+      "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
+      "dependency": true
+    },
+    {
+      "ecosystem": "npm",
+      "id": "scheduler",
+      "version": "0.28.0",
+      "file": "npm/scheduler-0.28.0.tgz",
+      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
+      "dependency": true
+    }
+  ]
+}

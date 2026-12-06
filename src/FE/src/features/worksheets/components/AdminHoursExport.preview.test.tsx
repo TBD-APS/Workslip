@@ -25,13 +25,26 @@ vi.mock('../../../lib/axios', () => ({
 
 vi.mock('../../../providers/useAuth', () => ({
   useAuth: () => ({
+    isAuthenticated: true,
     user: {
+      id: '22222222-2222-4222-8222-222222222222',
       organizationId: '33333333-3333-3333-3333-333333333333',
     },
   }),
 }));
 
 import { AdminHoursExport } from './AdminHoursExport';
+
+function mockReportConfiguration(value: { url: string | null; embedUrl: string | null } | Error) {
+  vi.mocked(apiClient.get).mockImplementation(async (url) => {
+    if (url === '/api/customer-features') return {
+      organizationId: '33333333-3333-3333-3333-333333333333', revision: 0, powerBiReporting: true,
+      managementUrl: 'https://authy.mrsoftware.dk/apps/a5400000-0000-4000-8000-000000000001/organizations/a5400000-0000-4000-8000-000000000004/features',
+    };
+    if (value instanceof Error) throw value;
+    return value;
+  });
+}
 
 const data: MyWorksheetsMonthResponse = {
   year: 2026,
@@ -111,7 +124,7 @@ describe('AdminHoursExport PDF preview', () => {
       contentType: 'image/png',
       pages: ['AQID', 'BAUG'],
     });
-    vi.mocked(apiClient.get).mockResolvedValue({ url: null, embedUrl: null });
+    mockReportConfiguration({ url: null, embedUrl: null });
   });
 
   it('renders server-generated preview pages inside Workslip without a native PDF iframe', async () => {
@@ -164,7 +177,7 @@ describe('AdminHoursExport Power BI embed', () => {
   it('embeds the configured secure report and keeps the Power BI fallback link', async () => {
     const reportUrl = 'https://app.powerbi.com/groups/me/reports/11111111-2222-3333-4444-555555555555';
     const embedUrl = 'https://app.powerbi.com/reportEmbed?reportId=11111111-2222-3333-4444-555555555555&autoAuth=true';
-    vi.mocked(apiClient.get).mockResolvedValue({ url: reportUrl, embedUrl });
+    mockReportConfiguration({ url: reportUrl, embedUrl });
 
     renderExport();
 
@@ -179,14 +192,14 @@ describe('AdminHoursExport Power BI embed', () => {
   });
 
   it('keeps unconfigured Power BI out of the product UI', async () => {
-    vi.mocked(apiClient.get).mockResolvedValue({ url: null, embedUrl: null });
+    mockReportConfiguration({ url: null, embedUrl: null });
 
     renderExport();
 
     await waitFor(() => {
       expect(apiClient.get).toHaveBeenCalledWith(
         '/api/worksheets/all/report/power-bi',
-        { skipGlobalErrorToast: true },
+        expect.objectContaining({ skipGlobalErrorToast: true, signal: expect.any(AbortSignal) }),
       );
     });
 
@@ -197,7 +210,7 @@ describe('AdminHoursExport Power BI embed', () => {
   });
 
   it('shows a recoverable error when report configuration cannot be fetched', async () => {
-    vi.mocked(apiClient.get).mockRejectedValue(new Error('network'));
+    mockReportConfiguration(new Error('network'));
 
     renderExport();
 

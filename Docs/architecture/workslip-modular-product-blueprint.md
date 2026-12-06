@@ -1,5 +1,12 @@
 # Workslip modular product blueprint
 
+The installed Power BI customer capability now follows
+[ADR 0021](adr/0021-authy-customer-feature-authority.md) and the
+[Authy operational contract](../operations/authy-customer-features.md).
+Authy owns customer feature choices. The six broad families and commerce
+projection described below remain a target architecture, not evidence that all
+module switches or billing activation are implemented.
+
 **Status:** Draft
 
 **Owner:** Workslip leadership

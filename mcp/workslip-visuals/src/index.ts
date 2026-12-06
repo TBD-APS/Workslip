@@ -329,19 +329,21 @@ server.tool(
     includeMap: z.boolean().optional().describe("Inkludér kort (default false)"),
   },
   async ({ includeEconomics = true, includeMap = false }) => {
-    const [overview, economics] = await Promise.all([
+    const [overview, economics, modules] = await Promise.all([
       getLeaderAnalysis().catch(() => null),
       includeEconomics ? getEconomicsSummary().catch(() => null) : Promise.resolve(null),
+      workslipFetch("/api/customer-features").catch(() => null),
     ]);
 
+    const powerBiAvailable = modules != null && typeof modules === "object" && (modules as { powerBiReporting?: unknown }).powerBiReporting === true;
     const layout = {
       title: "Lederanalyse — Dashboard",
       appUrl: `${APP_URL}/app/lederanalyse`,
       sections: [
-        { id: "powerbi", title: "Power BI — virksomhedsstatistik", component: "AdminPowerBiJobStatusChart", source: "/api/worksheets/all/report/power-bi/data" },
+        ...(powerBiAvailable ? [{ id: "powerbi", title: "Power BI — virksomhedsstatistik", component: "AdminPowerBiJobStatusChart", source: "/api/worksheets/all/report/power-bi/data" }] : []),
         ...(includeEconomics && economics ? [{ id: "economics", title: "Økonomi & bilag", provider: (economics as { providerDisplayName: string }).providerDisplayName, totalAmount: (economics as { totalAmount: number }).totalAmount }] : []),
         { id: "kpi", title: "KPI — sagsflow", source: overview },
-        { id: "bemanding", title: "Bemanding & belægning", source: "/api/worksheets/all/report/power-bi/data" },
+        ...(powerBiAvailable ? [{ id: "bemanding", title: "Bemanding & belægning", source: "/api/worksheets/all/report/power-bi/data" }] : []),
         { id: "sla", title: "SLA — Til gennemsyn", source: "/api/jobs?status=InReview" },
         ...(includeMap ? [{ id: "map", title: "Kort — sager", spec: "use workslip_create_map with source=jobs" }] : []),
         { id: "export", title: "Eksport", actions: ["csv", "pdf"] },

@@ -1,23 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
 import { BarChart3, Loader2, RefreshCw, UsersRound, WalletCards } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { apiClient } from '../../../lib/axios';
+import { calculateEconomicsKpis } from './AdminPowerBiJobStatusChart.economics';
 import { formatMonthYearShort } from '../../../lib/presentation/date';
 
-type AnalyticsJob = {
-  jobId: string;
-  status: string;
-  createdDate: string;
-  reportDate?: string | null;
-};
-
-type AnalyticsResponse = {
-  generatedAtUtc: string;
-  employees: Array<{ userId: string; employee: string; role: string }>;
-  workHours: Array<{ userId: string; hours: number; billableAmount: number | null }>;
-  jobs: AnalyticsJob[];
-  customers: Array<{ customerId: string; customer: string; createdDate: string }>;
-};
+import { usePowerBiAnalytics, type AnalyticsResponse, type AnalyticsJob } from '../../leader-analysis/powerBiAnalytics';
 
 type Segment = {
   key: 'draft' | 'inReview' | 'approved' | 'rejected' | 'other';
@@ -38,13 +24,7 @@ type YearMonth = {
   unknown: number;
 };
 
-const REFRESH_INTERVAL_MS = 30_000;
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dec'];
-
-const fetchAnalytics = async () => (await apiClient.get(
-  '/api/worksheets/all/report/power-bi/data?historyMonths=24',
-  { skipGlobalErrorToast: true },
-)) as AnalyticsResponse;
 
 const buildSegments = (jobs: AnalyticsResponse['jobs']): Segment[] => {
   const counts = jobs.reduce<Record<string, number>>((acc, job) => {
@@ -86,17 +66,6 @@ const formatPercent = (value: number) => new Intl.NumberFormat('da-DK', {
 const formatRatio = (value: number | null) => value === null
   ? '—'
   : new Intl.NumberFormat('da-DK', { maximumFractionDigits: 2 }).format(value);
-
-export const calculateEconomicsKpis = (rows: AnalyticsResponse['workHours']) => {
-  const totalHours = rows.reduce((sum, row) => sum + (row.hours ?? 0), 0);
-  const pricedHours = rows.reduce((sum, row) => sum + (row.billableAmount !== null ? (row.hours ?? 0) : 0), 0);
-  const totalBillable = rows.reduce((sum, row) => sum + (row.billableAmount ?? 0), 0);
-  const unpricedHours = Math.max(0, totalHours - pricedHours);
-  const pricingCoverage = totalHours > 0 ? pricedHours / totalHours : 0;
-  const averageBillableRate = pricedHours > 0 ? totalBillable / pricedHours : 0;
-
-  return { totalHours, pricedHours, unpricedHours, totalBillable, pricingCoverage, averageBillableRate };
-};
 
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 const monthLabel = (key: string) => {
@@ -236,14 +205,7 @@ function YearCaseAnalytics({ jobs, onRefresh, isRefreshing }: { jobs: AnalyticsJ
 
 export function AdminPowerBiJobStatusChart() {
   const [tab, setTab] = useState<DashboardTab>('cases');
-  const analyticsQuery = useQuery({
-    queryKey: ['power-bi', 'overview', 'analytics'],
-    queryFn: fetchAnalytics,
-    retry: false,
-    staleTime: 15_000,
-    refetchInterval: REFRESH_INTERVAL_MS,
-    refetchOnWindowFocus: true,
-  });
+  const analyticsQuery = usePowerBiAnalytics();
 
   const data = analyticsQuery.data;
   const segments = useMemo(() => buildSegments(data?.jobs ?? []), [data?.jobs]);
@@ -288,11 +250,18 @@ export function AdminPowerBiJobStatusChart() {
 
   const maxCustomerCount = Math.max(1, ...customerGrowth.map((item) => item.count));
 
+  if (analyticsQuery.isError) return (
+    <section id="admin-power-bi-job-status" className="overview-power-bi-card" role="status">
+      <p>Rapporten kunne ikke hentes. Kontrollér modulet igen ovenfor.</p>
+      <button id="overview-power-bi-retry" type="button" className="btn btn-secondary overview-power-bi-retry"
+        onClick={() => { void analyticsQuery.refetch(); }}><RefreshCw size={16} aria-hidden="true" /> Prøv igen</button>
+    </section>
+  );
+
   return (
     <section id="admin-power-bi-job-status" className="overview-power-bi-card" aria-labelledby="overview-power-bi-heading" data-testid="admin-power-bi-job-status">
       <div className="overview-section-header overview-power-bi-header">
         <div><h3 id="overview-power-bi-heading">Virksomhedsstatistik</h3><p>Opdateres automatisk hvert 30. sekund.</p></div>
-        {analyticsQuery.isError && <button id="overview-power-bi-retry" type="button" className="btn btn-secondary overview-power-bi-retry" onClick={() => { void analyticsQuery.refetch(); }}><RefreshCw size={16} aria-hidden="true" /> Prøv igen</button>}
       </div>
 
       <div id="overview-analytics-tabs" className="overview-analytics-tabs" role="tablist" aria-label="Virksomhedsstatistik">

@@ -1,5 +1,6 @@
 using Serilog;
 using Workslip.Api.Middleware;
+using Workslip.Api.Endpoints;
 
 namespace Workslip.Api.Configuration;
 
@@ -33,6 +34,18 @@ public static class PipelineConfiguration
         });
 
         app.UseMiddleware<GlobalExceptionMiddleware>();
+
+        // Native identity and optional customer/report responses remain private when
+        // authentication or authorization short-circuits before an endpoint.
+        app.Use(async (context, next) =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api/auth/me") ||
+                context.Request.Path.StartsWithSegments("/api/customer-features") ||
+                context.Request.Path.StartsWithSegments("/api/power-bi") ||
+                context.Request.Path.StartsWithSegments("/api/worksheets/all/report/power-bi"))
+                HttpCacheHeaders.SetNoStore(context);
+            await next(context);
+        });
 
         app.UseRouting();
         app.UseCors("Frontend");
