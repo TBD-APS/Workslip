@@ -54,7 +54,7 @@ It requires Docker, .NET, Node.js, `curl` and `openssl`, all supplied by the Git
 
 ### Authy customer reporting boundary
 
-The regular hosted runner also executes `customer_features.postman_collection.json`
+The regular hosted runner also executes `authy_reporting.postman_collection.json`
 against its disposable SQL Server and native API. An explicit Development-only
 loopback fixture performs the original SDK's signed exchange. It verifies native
 authentication/roles before any metadata read, exact customer scope, revision zero,

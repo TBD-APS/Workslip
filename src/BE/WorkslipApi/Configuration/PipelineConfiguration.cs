@@ -35,11 +35,12 @@ public static class PipelineConfiguration
 
         app.UseMiddleware<GlobalExceptionMiddleware>();
 
-        // These optional customer/report responses also remain private when
+        // Native identity and optional customer/report responses remain private when
         // authentication or authorization short-circuits before an endpoint.
         app.Use(async (context, next) =>
         {
-            if (context.Request.Path.StartsWithSegments("/api/customer-features") ||
+            if (context.Request.Path.StartsWithSegments("/api/auth/me") ||
+                context.Request.Path.StartsWithSegments("/api/customer-features") ||
                 context.Request.Path.StartsWithSegments("/api/power-bi") ||
                 context.Request.Path.StartsWithSegments("/api/worksheets/all/report/power-bi"))
                 HttpCacheHeaders.SetNoStore(context);
