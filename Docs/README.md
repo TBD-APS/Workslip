@@ -81,3 +81,5 @@ python tools/docs/check_docs.py
 The checker validates all Markdown under `Docs/` as an explicitly maintained surface, plus the pull-request template, public site Markdown and key package/infrastructure READMEs. It checks local links, referenced npm scripts, retired artifacts/documentation paths, issue-status-dependent wording, API/architecture index coverage and exact duplicated agent rules. Historical issue-plan directories are rejected so they cannot silently return as a second source of truth.
 
 The checker is intentionally dependency-free and still cannot prove semantic correctness. Reviewers must verify technical claims against current code/config/tests and operational claims against the current workflow/infrastructure definition.
+
+- [Authy customer features](operations/authy-customer-features.md) — installed Power BI capability, native authorization, original SDKs and qualification.

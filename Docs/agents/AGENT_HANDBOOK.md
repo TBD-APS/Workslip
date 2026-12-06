@@ -83,22 +83,22 @@ Do not activate every agent for every task. Routing is role- and risk-based.
 
 The orchestrator selects only the roles/providers that materially improve delivery confidence, cost, speed or independence. Control Center should retain the routing decision and resulting evidence when supported.
 
-### Mandatory frontend rule
+### Frontend provider selection
 
-**Every frontend (`src/FE/`) implementation or material frontend behaviour/design change must involve Kimi in at least one active frontend role before completion.**
+**Accepted owner decision, 2026-12-06:** Kimi is optional for frontend work. Select implementers and reviewers by the task's capabilities, risk and required independence; no particular model provider is a prerequisite for completing frontend changes.
 
-Kimi may act as:
+When selected, Kimi may act as:
 
 - primary frontend implementer;
 - frontend pair/reviewer;
 - UI/UX consistency reviewer;
 - frontend technical-debt/refactor worker.
 
-Kimi involvement must be meaningful and evidenced by a checkpoint/review/commit/PR reference when the provider integration supports it. A purely ceremonial assignment does not satisfy the rule.
+Record meaningful implementation and review evidence through checkpoints, reviews, commits or PR references when supported. A ceremonial provider assignment adds no assurance.
 
-This requirement does not mean every frontend task must use every other provider. Claude, Gemini, GPT, Grok, Security, QA or other agents are added according to the changed risk and required independence.
+Claude, Gemini, GPT, Grok, Kimi, Security, QA or other agents are added according to the changed risk and required independence. Frontend journeys, accessibility checks and the normal validation and review requirements still apply.
 
-If Kimi is unavailable, frontend work is `BLOCKED` unless the repository owner explicitly records a temporary exception with reason/evidence.
+Kimi unavailability does not block frontend work and requires no exception. Provider selection never grants data, tool or spending permissions.
 
 ### Initial provider defaults
 
@@ -107,7 +107,7 @@ These are routing defaults, not hard architecture dependencies:
 - **GPT / Codex / ChatGPT:** technical lead, architecture/orchestration, complex implementation and cross-layer debugging.
 - **Claude:** independent code/security/architecture review, especially for high-risk PRs.
 - **Gemini:** QA, large-context consistency review, browser/mobile/accessibility evidence where supported.
-- **Kimi:** mandatory frontend participation; strong default implementation/refactor worker.
+- **Kimi:** optional frontend implementation, refactor or review provider when its capabilities fit the task.
 - **Grok:** product, market, content and adversarial commercial critique; not a default security/code approval authority.
 - **Ollama/local models:** private/local, repetitive and cost-sensitive workloads where the selected local model has sufficient capability; examples include classification, summarization, metadata extraction, lint-like repository scans, checkpoint summarization and offline/internal processing. Local execution does not waive validation, security or evidence requirements.
 - **Linear Agent:** planning/triage/checkpoint coordination where available.

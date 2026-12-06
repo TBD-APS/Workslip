@@ -104,6 +104,10 @@ jobs:
           key: nuget-${{ runner.os }}-${{ env.DOTNET_VERSION }}-${{ hashFiles('src/BE/**/*.csproj', 'src/BE/**/*.props', 'src/BE/**/*.targets', 'Directory.*', 'global.json', 'NuGet.config') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ env.DOTNET_VERSION }}-
+      - name: Verify original native Authy SDKs and customer catalogue
+        run: python3 tools/boney/verify-authy-runtime.py
+      - name: Refuse changed SDK archives and same-version cache collisions
+        run: python3 tools/boney/test_authy_runtime.py
       - run: dotnet restore "${BACKEND_SOLUTION}" --nologo
       - run: dotnet build "${BACKEND_SOLUTION}" --configuration Release --no-restore --nologo
       - run: dotnet test "${BACKEND_SOLUTION}" --configuration Release --no-build --nologo

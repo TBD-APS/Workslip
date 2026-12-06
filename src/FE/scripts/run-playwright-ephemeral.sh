@@ -14,6 +14,7 @@ SCENARIO_TIMEOUT_SECONDS="${WORKSLIP_PLAYWRIGHT_SCENARIO_TIMEOUT_SECONDS:-180}"
 BACKEND_PID=""
 FRONTEND_PID=""
 TIMEOUT_COMMAND=""
+source "${REPO_ROOT}/tools/boney/authy-fixture.sh"
 
 cleanup() {
   if [[ -n "${FRONTEND_PID}" ]]; then
@@ -25,6 +26,7 @@ cleanup() {
     wait "${BACKEND_PID}" >/dev/null 2>&1 || true
   fi
   docker rm --force "${SQL_CONTAINER}" >/dev/null 2>&1 || true
+  stop_workslip_customer_fixture
 }
 trap cleanup EXIT
 
@@ -149,6 +151,11 @@ if [[ "${api_ready}" != "true" ]]; then
 fi
 
 echo "Installing frontend dependencies and Chromium runtime."
+customer_fixture_token=$(curl --fail --silent --show-error --request POST --header 'Content-Type: application/json' \
+  --data '{"email":"admin@17v3ygzs.mailosaur.net"}' "${API_URL}/api/dev/token" |
+  node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{const a=JSON.parse(s);if(!a.token)process.exit(1);process.stdout.write(a.token);});')
+start_workslip_customer_fixture "$customer_fixture_token"
+unset customer_fixture_token
 npm ci --prefer-offline --no-audit --no-fund
 npm install \
   --prefix scripts \

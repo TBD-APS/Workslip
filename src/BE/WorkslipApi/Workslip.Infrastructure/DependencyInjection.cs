@@ -139,6 +139,8 @@ public static class DependencyInjection
                 config.GetSection(PowerBiExportOptions.SectionName).Bind(options));
         services.AddSingleton<IPowerBiWorksheetExportStorage, AzureBlobPowerBiWorksheetExportStorage>();
         services.AddScoped<PowerBiWorksheetExportScopeResolver>();
+        services.AddSingleton<Workslip.Application.ModuleAccess.IWorkslipCustomerFeatures>(provider =>
+            new Workslip.Infrastructure.ModuleAccess.AuthyCustomerFeatures(provider.GetRequiredService<IConfiguration>()));
 
         services.AddHttpClient<IErrorDiagnosticsService, ApplicationInsightsErrorDiagnosticsService>(client =>
         {

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Workslip.Application.Auth;
+using Workslip.Api.Helpers;
 using Workslip.Infrastructure.Schema;
 
 namespace Workslip.Api.Endpoints;
@@ -58,6 +59,7 @@ public static class PowerBiOverviewEndpoints
         .WithTags("power-bi")
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status401Unauthorized)
+        .AddEndpointFilter<PowerBiFeatureFilter>()
         .RequireAuthorization(AuthPolicies.RequireAdmin)
         .ExcludeFromDescription();
 

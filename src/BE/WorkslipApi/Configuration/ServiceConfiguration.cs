@@ -3,6 +3,9 @@ using System.Threading.RateLimiting;
 using Azure.Core;
 using Microsoft.ApplicationInsights;
 using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Workslip.Application.ModuleAccess;
+using Workslip.Infrastructure.ModuleAccess;
 using Microsoft.Graph;
 using Serilog;
 using Serilog.Core;
@@ -54,6 +57,7 @@ public static class ServiceConfiguration
             services.GetService<TelemetryClient>()));
         builder.Services.AddSingleton<ILogEventFilter>(new DistributedCacheFailureLogFilter());
         builder.Services.AddScoped<IdempotencyStore>();
+        builder.Services.AddScoped<PowerBiFeatureAdmission>();
         builder.Services.AddScoped<IdempotentMutationService>();
         builder.Services.AddSingleton<CustomerImportFileParser>();
 
@@ -68,6 +72,10 @@ public static class ServiceConfiguration
         builder.Services.AddWorkslipApplication();
         builder.Services.AddWorkslipInfrastructure(
             includeHostedServices: !DatabaseStartup.IsOpenApiGeneration(builder.Configuration));
+        builder.Services.Replace(ServiceDescriptor.Singleton<IWorkslipCustomerFeatures>(_ =>
+            new AuthyCustomerFeatures(builder.Configuration,
+                CustomerFeatureUxBridge.Handler(builder.Configuration, builder.Environment),
+                CustomerFeatureUxBridge.Handler(builder.Configuration, builder.Environment))));
 
         if (DemoModeConfiguration.IsEnabled(builder.Environment, builder.Configuration))
         {

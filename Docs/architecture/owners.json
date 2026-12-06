@@ -69,6 +69,25 @@
         "tenant-isolation"
       ],
       "summary": "Workslip backend/API implementation and server-side authorization boundary."
+    },
+    "backend.customer-features": {
+      "path": "src/BE/WorkslipApi/Workslip.Infrastructure/ModuleAccess",
+      "instructions": "src/BE/WorkslipApi/AGENTS.md",
+      "intents": [
+        "customer-features",
+        "authy-integration",
+        "customer-module-availability"
+      ],
+      "summary": "Original Authy SDK customer reader with explicit native/customer mapping; native HTTP and worker authorization remain authoritative."
+    },
+    "frontend.customer-features": {
+      "path": "src/FE/src/providers/moduleAccess",
+      "instructions": "src/FE/AGENTS.md",
+      "intents": [
+        "customer-module-ui",
+        "power-bi-module-status"
+      ],
+      "summary": "Scoped read-only customer availability and management link; native APIs enforce capability access."
     }
   }
 }

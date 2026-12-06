@@ -1,0 +1,482 @@
+{
+  "info": {
+    "name": "Workslip customer feature admission (disposable SQL/API only)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5262"
+    },
+    {
+      "key": "featureFixtureBase",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Record SDK counters",
+      "request": {
+        "method": "GET",
+        "url": "{{featureFixtureBase}}__state",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const a=pm.response.json();pm.collectionVariables.set('beforeExchanges',a.exchanges);pm.collectionVariables.set('beforeReads',a.reads);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "No person credential cannot use customer metadata",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customer-features",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "An ordinary employee cannot acquire an Admin module summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customer-features",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{userToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "An HTTP tenant selector cannot choose a customer",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customer-features?organizationId=a5400000-0000-4000-8000-000000000099",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Denied native requests made no SDK calls",
+      "request": {
+        "method": "GET",
+        "url": "{{featureFixtureBase}}__state",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const a=pm.response.json();pm.test('No customer exchange or read before native admission',()=>{pm.expect(a.exchanges).to.eql(Number(pm.collectionVariables.get('beforeExchanges')));pm.expect(a.reads).to.eql(Number(pm.collectionVariables.get('beforeReads')));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read current native organization",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));",
+              "pm.collectionVariables.set('nativeOrganization',pm.response.json().organizationId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Original SDK exposes revision zero in the mapped native workspace",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customer-features",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));",
+              "const a=pm.response.json();pm.test('Explicit native workspace and enabled capability',()=>{pm.expect(a.organizationId).to.eql(pm.collectionVariables.get('nativeOrganization'));pm.expect(Number(a.revision)).to.eql(0);pm.expect(a.powerBiReporting).to.eql(true);pm.expect(a.managementUrl).to.eql('https://authy.mrsoftware.dk/apps/a5400000-0000-4000-8000-000000000001/organizations/a5400000-0000-4000-8000-000000000004/features');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enabled reporting uses the actual SQL-backed endpoint",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/worksheets/all/report/power-bi/data?historyMonths=1",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));",
+              "const a=pm.response.json();pm.test('Actual report contract',()=>{pm.expect(a.schemaVersion).to.eql(1);pm.expect(a.jobs).to.be.an('array');pm.expect(a.workHours).to.be.an('array');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pause only the synthetic provider choice",
+      "request": {
+        "method": "POST",
+        "url": "{{featureFixtureBase}}__state",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"enabled\": false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Direct report request is denied while paused",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/worksheets/all/report/power-bi/data?historyMonths=1",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));",
+              "const a=pm.response.json();pm.test('Typed capability denial contains no report rows',()=>{pm.expect(a.error).to.eql('customer_feature_disabled');pm.expect(a).not.to.have.property('employees');pm.expect(a).not.to.have.property('workHours');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paused module still has current metadata",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customer-features",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));",
+              "pm.test('Pause is explicit, including version zero',()=>{pm.expect(pm.response.json().powerBiReporting).to.eql(false);pm.expect(Number(pm.response.json().revision)).to.eql(0);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A pause does not revoke native sign-in",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));",
+              "pm.test('Native organization remains current',()=>pm.expect(pm.response.json().organizationId).to.eql(pm.collectionVariables.get('nativeOrganization')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate unavailable metadata",
+      "request": {
+        "method": "POST",
+        "url": "{{featureFixtureBase}}__state",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"unavailable\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unavailable metadata fails closed without a provider diagnostic",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customer-features",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));",
+              "pm.test('Safe unavailable outcome',()=>{pm.expect(pm.response.json().error).to.eql('customer_features_unavailable');pm.expect(pm.response.text()).not.to.include('synthetic-private-provider-detail');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate a foreign scope from the provider",
+      "request": {
+        "method": "POST",
+        "url": "{{featureFixtureBase}}__state",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"unavailable\": false, \"foreignScope\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The original SDK refuses the foreign customer payload",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customer-features",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));",
+              "pm.test('No foreign metadata exposed',()=>{pm.expect(pm.response.json().error).to.eql('customer_features_unavailable');pm.expect(pm.response.json()).not.to.have.property('managementUrl');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restore the owned synthetic provider for remaining journeys",
+      "request": {
+        "method": "POST",
+        "url": "{{featureFixtureBase}}__state",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"enabled\": true, \"unavailable\": false, \"foreignScope\": false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "A fresh read observes availability again",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customer-features",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Private response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control') || '').to.match(/no-store/i));",
+              "pm.test('Current enabled capability',()=>pm.expect(pm.response.json().powerBiReporting).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

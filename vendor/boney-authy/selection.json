@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "role": "native-runtime",
+  "packages": [
+    {
+      "id": "Boney.FeatureFlags",
+      "version": "0.4.0",
+      "source": {
+        "repository": "https://github.com/TBD-APS/boney",
+        "commit": "bba6007fe15f3f4a176ed3cd958e2be71b072eb5",
+        "treeSha256": "296645919b1e0956a59b7856ffc11a70456c142ae2e2fc2f34c4070043cfda04",
+        "dirty": false,
+        "releaseEligible": true
+      },
+      "manifest": "Boney.FeatureFlags.source-manifest.json",
+      "manifestSha256": "2b9abdc39d39fcc45c064c3cb3f4777d739a5e2f21536b677357756d3bbb5619",
+      "archive": "Boney.FeatureFlags.0.4.0.nupkg",
+      "integrity": "sha512-VFiorEAchQ0m8dK6rHNdztA6Kuz6ec6iwMlFbuJ8OeTsBysY5Loyz5UrHKoeHHImc66+IyrZkc5u8JhHaL2baA==",
+      "archiveSha512": "5458a8ac401c850d26f1d2baac735dced03a2aecfa79cea2c0c9456ee27c39e4ec072b18e4ba32cf952b1caa1e1c722673aebe232ad991ce6ef0984768bd9b68"
+    },
+    {
+      "id": "Boney.Integration",
+      "version": "0.3.0",
+      "source": {
+        "repository": "https://github.com/TBD-APS/boney",
+        "commit": "a1e181063992108739c877d23a178d0f53ab121a",
+        "treeSha256": "767a6b6bf8f246f931e05e6d0299fdb20cf74d5a19b6d11a4bb7077b8e93de1e",
+        "dirty": false,
+        "releaseEligible": true
+      },
+      "manifest": "Boney.Integration.source-manifest.json",
+      "manifestSha256": "6a8356da54cab4ef3e42b09ba626b1de67e446a4eeaf9e759c5cea52f2eaac20",
+      "archive": "Boney.Integration.0.3.0.nupkg",
+      "integrity": "sha512-NN5eoO/tUjbYv6WZgxgtJjC2qzMX7G9ZNBYSpj4e3J1B84AQ/ge3+SY4WyuH6Q/48nmljMA/UHAlTgHdawdphg==",
+      "archiveSha512": "34de5ea0efed5236d8bfa59983182d2630b6ab3317ec6f59341612a63e1edc9d41f38010fe07b7f926385b2b87e90ff8f279a58cc03f5070254e01dd6b076986"
+    },
+    {
+      "id": "Boney.ModuleAccess",
+      "version": "0.2.0",
+      "source": {
+        "repository": "https://github.com/TBD-APS/boney",
+        "commit": "72092b56984ae4ea816953666f01362c822ca0a1",
+        "treeSha256": "13d84d1ff794ee79feeaf2df4091da370379c28e5626a22556f1ccdd6567c580",
+        "dirty": false,
+        "releaseEligible": true
+      },
+      "manifest": "Boney.ModuleAccess.source-manifest.json",
+      "manifestSha256": "17667cea57e7a3e27e8de904dcdb374c0cd0657ba55288a8313a13961faa266c",
+      "archive": "Boney.ModuleAccess.0.2.0.nupkg",
+      "integrity": "sha512-0cCcmXqwnw38FTsb9iPBngot22riGmoupyjAwCkgUXd52RJnRveiur6hMXlTEADyV6DQvA/fbh90yqLxAII0Fw==",
+      "archiveSha512": "d1c09c997ab09f0dfc153b1bf623c19e0a2ddb6ae21a6a2ea728c0c02920517779d9126746f7a2babea13179531000f257a0d0bc0fdf6e1f74caa2f100823417"
+    }
+  ]
+}

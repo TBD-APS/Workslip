@@ -6,6 +6,8 @@ import { apiClient } from '../../../lib/axios';
 import { notify } from '../../../lib/toast';
 import { downloadPdfFile } from '../../../lib/pdfFile';
 import { useAuth } from '../../../providers/useAuth';
+import { useCustomerFeatures } from '../../../providers/moduleAccess/useCustomerFeatures';
+import { PowerBiModuleStatus } from '../../../providers/moduleAccess/PowerBiModuleStatus';
 import { getMonthlyHoursPdfPreview } from '../api/monthlyHoursPdfPreview';
 import type { MyWorksheetsMonthResponse } from '../worksheetOverviewTypes';
 import {
@@ -36,6 +38,7 @@ const OBJECT_URL_LIFETIME_MS = 60_000;
 
 export function AdminHoursExport({ data, monthLabel }: AdminHoursExportProps) {
   const { user } = useAuth();
+  const customerFeatures = useCustomerFeatures();
   const rows = useMemo(() => buildHoursExportRows(data), [data]);
   const [pdfAction, setPdfAction] = useState<PdfAction | null>(null);
   const [pdfPreview, setPdfPreview] = useState<PdfPreview | null>(null);
@@ -47,19 +50,22 @@ export function AdminHoursExport({ data, monthLabel }: AdminHoursExportProps) {
     fallbackFileName: `workslip-timer-${data.year}-${String(data.month).padStart(2, '0')}.pdf`,
   }), [data.month, data.year]);
   const powerBiReportQuery = useQuery({
-    queryKey: ['worksheets', 'power-bi-report', user?.organizationId ?? 'unknown'],
-    queryFn: async () => (await apiClient.get(
+    queryKey: ['worksheets', 'power-bi-report', user?.id, user?.organizationId],
+    enabled: customerFeatures.available,
+    queryFn: async ({ signal }) => (await apiClient.get(
       '/api/worksheets/all/report/power-bi',
-      { skipGlobalErrorToast: true },
+      { signal, skipGlobalErrorToast: true },
     )) as PowerBiReportLinkResponse,
     retry: false,
-    staleTime: 5 * 60_000,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: true,
   });
-  const powerBiReport = powerBiReportQuery.data;
+  const powerBiReport = customerFeatures.available && !powerBiReportQuery.isError ? powerBiReportQuery.data : undefined;
   const isPowerBiFrameLoaded = Boolean(
     powerBiReport?.embedUrl && loadedPowerBiUrl === powerBiReport.embedUrl,
   );
-  const showPowerBiReport = powerBiReportQuery.isError || Boolean(powerBiReport?.url);
+  const showPowerBiReport = customerFeatures.available && (powerBiReportQuery.isError || Boolean(powerBiReport?.url));
 
   const closePdfPreview = useCallback(() => {
     setPdfPreview(null);
@@ -166,6 +172,7 @@ export function AdminHoursExport({ data, monthLabel }: AdminHoursExportProps) {
         </section>
       )}
 
+      <PowerBiModuleStatus state={customerFeatures} />
       {showPowerBiReport && (
         <section id="timer-power-bi-report" className="power-bi-report" aria-labelledby="power-bi-report-title">
           <header className="power-bi-report-header">
