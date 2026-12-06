@@ -79,6 +79,11 @@ Demo-geokodning er deterministisk hash omkring Aarhus (56.15, 10.21) for at undg
 - Power BI-data og bemandingsgrafer går gennem API'ets aktuelle native rolle-/organisationskontrol og Authy-valget `power-bi-reporting`. Et Admin-token omgår ikke kundens valg.
 - Dashboard-layoutet læser `/api/customer-features` og udelader Power BI/bemanding ved pause eller utilgængelige metadata. Kerne-KPI'er og SLA bevares; en tidligere aktiveret værdi genbruges ikke ved fejl.
 
+Den almindelige `Contracts + docs`-CI kører `npm ci`, build og `npm test` her.
+Testen bruger den rigtige stdio-MCP-transport mod en isoleret syntetisk API for
+at kontrollere layoutet. Backendens rolle-/kundegrænse bevises særskilt af de
+rigtige SQL/API-tests; MCP-testen erstatter dem ikke.
+
 ## Næste skridt for engagement
 
 - **Gamification**: udvid `workslip_get_engagement` med streaks/badges pr. medarbejder (timer thresholds)

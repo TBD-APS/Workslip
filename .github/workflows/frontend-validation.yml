@@ -225,6 +225,12 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: src/FE/package-lock.json
+      - name: Verify MCP transport and customer-aware dashboard layout
+        working-directory: mcp/workslip-visuals
+        run: |
+          npm ci --prefer-offline --no-audit --no-fund
+          npm run build
+          npm test
       - name: Set up the C# delivery runtime
         uses: actions/setup-dotnet@v6
         with:
