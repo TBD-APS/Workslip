@@ -201,6 +201,7 @@ async function exerciseCustomerChoice(contextOptions, label) {
     // A direct Timer visit must not depend on Lederanalyse's lazy-loaded CSS.
     await page.goto(`${APP_URL}/app/timer`, { waitUntil: 'domcontentloaded', timeout: UI_TIMEOUT });
     await page.waitForFunction(() => document.getElementById('power-bi-module-status')?.dataset.state === 'enabled', undefined, { timeout: UI_TIMEOUT });
+    await page.locator('#power-bi-module-status').scrollIntoViewIfNeeded();
     await page.screenshot({ path: path.join(evidence, `${label}-first-timer.png`), fullPage: true });
     await page.goto(`${APP_URL}/app/lederanalyse`, { waitUntil: 'domcontentloaded', timeout: UI_TIMEOUT });
     await page.locator('#leader-analysis-powerbi').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
@@ -224,7 +225,17 @@ async function exerciseCustomerChoice(contextOptions, label) {
     await page.goto(`${APP_URL}/app/timer`, { waitUntil: 'domcontentloaded', timeout: UI_TIMEOUT });
     await page.waitForFunction(() => document.getElementById('power-bi-module-status')?.dataset.state === 'disabled', undefined, { timeout: UI_TIMEOUT });
     assert.equal(await page.locator('#timer-power-bi-report').count(), 0);
-    await page.locator('#hours-export-csv-button').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
+    const csvButton = page.locator('#hours-export-csv-button');
+    const hasDesktopCsv = page.viewportSize().width > 760;
+    assert.equal(await csvButton.count(), 1, 'The native CSV action remains mounted while the customer report is paused.');
+    assert.equal(await csvButton.isVisible(), hasDesktopCsv, 'Preserve the existing desktop CSV / phone PDF layout.');
+    if (hasDesktopCsv) {
+      const downloading = page.waitForEvent('download', { timeout: UI_TIMEOUT });
+      await csvButton.click();
+      const csv = await downloading;
+      assert.ok(csv.suggestedFilename().endsWith('.csv'), 'Paused customer reporting must retain the real native CSV download.');
+      assert.equal(await csv.failure(), null);
+    }
     await page.locator('#hours-export-preview-button').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
     await setState({ enabled: true });
     const configured = page.waitForResponse(response => new URL(response.url()).pathname === '/api/worksheets/all/report/power-bi', { timeout: UI_TIMEOUT });
@@ -237,7 +248,16 @@ async function exerciseCustomerChoice(contextOptions, label) {
     await page.waitForFunction(() => document.getElementById('power-bi-module-status')?.dataset.state === 'unavailable', undefined, { timeout: UI_TIMEOUT });
     assert.equal(await page.locator('#timer-power-bi-frame').count(), 0);
     assert.equal(await page.locator('#timer-power-bi-open').count(), 0);
-    assert.equal(await page.locator('#hours-export-csv-button').isVisible(), true);
+    assert.equal(await csvButton.isVisible(), hasDesktopCsv);
+    const previewing = page.waitForResponse(response => response.request().method() === 'GET'
+      && new URL(response.url()).pathname === '/api/worksheets/all/report/pdf/preview', { timeout: UI_TIMEOUT });
+    await page.locator('#hours-export-preview-button').click();
+    assert.equal((await previewing).status(), 200, 'The actual native PDF preview must remain available during a metadata outage.');
+    await page.locator('#hours-pdf-preview-page-0').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
+    await page.locator('#hours-pdf-preview-close').click();
+    await page.locator('#hours-pdf-preview-dialog').waitFor({ state: 'hidden', timeout: UI_TIMEOUT });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= page.viewportSize().width + 2,
+      'Native export and unavailable module controls must fit the viewport.');
     await page.screenshot({ path: path.join(evidence, `${label}-unavailable.png`), fullPage: true });
     await setState({ unavailable: false, enabled: true });
     await page.locator('#power-bi-check-modules').click();
