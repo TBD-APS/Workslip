@@ -198,6 +198,10 @@ async function exerciseCustomerChoice(contextOptions, label) {
   await mkdir(evidence, { recursive: true });
   try {
     await setState({ enabled: true, unavailable: false, foreignScope: false });
+    // A direct Timer visit must not depend on Lederanalyse's lazy-loaded CSS.
+    await page.goto(`${APP_URL}/app/timer`, { waitUntil: 'domcontentloaded', timeout: UI_TIMEOUT });
+    await page.waitForFunction(() => document.getElementById('power-bi-module-status')?.dataset.state === 'enabled', undefined, { timeout: UI_TIMEOUT });
+    await page.screenshot({ path: path.join(evidence, `${label}-first-timer.png`), fullPage: true });
     await page.goto(`${APP_URL}/app/lederanalyse`, { waitUntil: 'domcontentloaded', timeout: UI_TIMEOUT });
     await page.locator('#leader-analysis-powerbi').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
     await page.locator('#leader-analysis-kpi-active').waitFor({ state: 'visible', timeout: UI_TIMEOUT });

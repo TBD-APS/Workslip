@@ -137,7 +137,7 @@ auditor_token="$(get_dev_token 'auditor@17v3ygzs.mailosaur.net')"
 start_workslip_customer_fixture "$admin_token"
 
 run_customer_feature_contract() {
-  npx --yes newman run "${SCRIPT_DIR}/customer_features.postman_collection.json" \
+  npx --yes newman run "${SCRIPT_DIR}/authy_reporting.postman_collection.json" \
     --env-var "baseUrl=${API_URL}" --env-var "featureFixtureBase=${WORKSLIP_CUSTOMER_METADATA_UX}" \
     --env-var "adminToken=${admin_token}" --env-var "userToken=${user_token}" --reporters cli \
     --timeout-request 30000 --bail
