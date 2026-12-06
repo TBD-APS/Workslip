@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateEconomicsKpis } from './AdminPowerBiJobStatusChart';
+import { calculateEconomicsKpis } from './AdminPowerBiJobStatusChart.economics';
 
 describe('calculateEconomicsKpis', () => {
   it('separates priced and unpriced time without inventing profit', () => {

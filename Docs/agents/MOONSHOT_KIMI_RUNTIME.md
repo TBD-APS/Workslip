@@ -2,7 +2,7 @@
 
 **State:** Active
 
-Moonshot/Kimi is the preferred cloud runtime for the Kimi agent role. It is a provider/runtime, not the role itself. Kimi remains a provider-neutral frontend/implementation role governed by the shared agent handbook and routing policy.
+Moonshot/Kimi is an optional cloud provider/runtime for frontend, implementation or review roles. Roles remain provider-neutral and are governed by the shared agent handbook and routing policy.
 
 ## Provider contract
 
@@ -36,13 +36,13 @@ Available model ids change over time. Discover them from `/models` and route bas
 
 ## Routing policy
 
-For material frontend work, Kimi involvement is mandatory under the shared handbook.
+The owner removed mandatory Kimi participation on 2026-12-06. The shared handbook selects frontend providers by capabilities, risk and required independence. Kimi is optional, and its unavailability does not block frontend delivery or require an exception.
 
-Initial runtime preference:
+When Kimi is selected, choose an eligible runtime:
 
 1. Moonshot/Kimi cloud runtime for material or complex frontend implementation/review where its required capabilities are available.
 2. Ollama/Kimi local runtime for privacy-sensitive, repetitive or lower-risk work when an eligible local model satisfies the task capability/context requirements.
-3. If neither runtime is available, the frontend task is `BLOCKED` unless the repository owner records a temporary exception to the mandatory-Kimi rule.
+3. If neither runtime is available, select another capable provider while preserving the normal review and validation requirements.
 
 Provider selection does not grant additional data/tool permissions. The same sanitized Context/Policy boundary applies to cloud and local runtimes.
 

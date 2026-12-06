@@ -194,3 +194,4 @@ export * from './userListViewModel';
 export * from './userViewModel';
 export * from './workKindResponse';
 export * from './worksheetResponse';
+export * from './workslipCustomerFeatureSnapshot';

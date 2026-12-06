@@ -8,9 +8,9 @@ namespace Workslip.Application.ModuleAccess;
 ///
 /// Implementations resolve the current tenant from the ambient request context.
 /// The default implementation entitles every module; a later product-owned
-/// adapter backs this with the local entitlement projection sourced from the
-/// MR SAAS'y module-entitlement contract, with last-known-good caching and an
-/// explicit degraded-mode policy so a platform outage cannot black out the app.
+/// family adapter is still planned. The installed Power BI customer capability
+/// uses IWorkslipCustomerFeatures and native request/worker admission (ADR 0021).
+/// Its unavailable state closes only that capability, never Foundation.
 ///
 /// This is the enforcement authority: navigation/UX gating in the frontend is
 /// convenience only and must never be the sole check.

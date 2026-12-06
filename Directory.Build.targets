@@ -1,0 +1,23 @@
+<Project>
+  <!-- Consumer integrity, not a rebuilt SDK. Original producer manifests and archives are retained. -->
+  <Target Name="VerifyWorkslipAuthyOriginals" BeforeTargets="CollectPackageReferences;PrepareForBuild">
+    <ItemGroup>
+      <_WorkslipAuthyArchive Include="$(MSBuildThisFileDirectory)vendor/boney-authy/Boney.FeatureFlags.0.4.0.nupkg"><Expected>5458A8AC401C850D26F1D2BAAC735DCED03A2AECFA79CEA2C0C9456EE27C39E4EC072B18E4BA32CF952B1CAA1E1C722673AEBE232AD991CE6EF0984768BD9B68</Expected></_WorkslipAuthyArchive>
+      <_WorkslipAuthyArchive Include="$(MSBuildThisFileDirectory)vendor/boney-authy/Boney.Integration.0.3.0.nupkg"><Expected>34DE5EA0EFED5236D8BFA59983182D2630B6AB3317EC6F59341612A63E1EDC9D41F38010FE07B7F926385B2B87E90FF8F279A58CC03F5070254E01DD6B076986</Expected></_WorkslipAuthyArchive>
+      <_WorkslipAuthyArchive Include="$(MSBuildThisFileDirectory)vendor/boney-authy/Boney.ModuleAccess.0.2.0.nupkg"><Expected>D1C09C997AB09F0DFC153B1BF623C19E0A2DDB6AE21A6A2EA728C0C02920517779D9126746F7A2BABEA13179531000F257A0D0BC0FDF6E1F74CAA2F100823417</Expected></_WorkslipAuthyArchive>
+    </ItemGroup>
+    <GetFileHash Files="@(_WorkslipAuthyArchive)" Algorithm="SHA512">
+      <Output TaskParameter="Items" ItemName="_WorkslipAuthyHashed" />
+    </GetFileHash>
+    <Error Condition="'%(_WorkslipAuthyHashed.FileHash)' != '%(_WorkslipAuthyHashed.Expected)'" Text="The original Workslip Authy SDK archive changed." />
+    <ItemGroup>
+      <_WorkslipAuthyCached Include="$(NuGetPackageRoot)boney.featureflags/0.4.0/boney.featureflags.0.4.0.nupkg" Condition="Exists('$(NuGetPackageRoot)boney.featureflags/0.4.0/boney.featureflags.0.4.0.nupkg')"><Expected>5458A8AC401C850D26F1D2BAAC735DCED03A2AECFA79CEA2C0C9456EE27C39E4EC072B18E4BA32CF952B1CAA1E1C722673AEBE232AD991CE6EF0984768BD9B68</Expected></_WorkslipAuthyCached>
+      <_WorkslipAuthyCached Include="$(NuGetPackageRoot)boney.integration/0.3.0/boney.integration.0.3.0.nupkg" Condition="Exists('$(NuGetPackageRoot)boney.integration/0.3.0/boney.integration.0.3.0.nupkg')"><Expected>34DE5EA0EFED5236D8BFA59983182D2630B6AB3317EC6F59341612A63E1EDC9D41F38010FE07B7F926385B2B87E90FF8F279A58CC03F5070254E01DD6B076986</Expected></_WorkslipAuthyCached>
+      <_WorkslipAuthyCached Include="$(NuGetPackageRoot)boney.moduleaccess/0.2.0/boney.moduleaccess.0.2.0.nupkg" Condition="Exists('$(NuGetPackageRoot)boney.moduleaccess/0.2.0/boney.moduleaccess.0.2.0.nupkg')"><Expected>D1C09C997AB09F0DFC153B1BF623C19E0A2DDB6AE21A6A2EA728C0C02920517779D9126746F7A2BABEA13179531000F257A0D0BC0FDF6E1F74CAA2F100823417</Expected></_WorkslipAuthyCached>
+    </ItemGroup>
+    <GetFileHash Files="@(_WorkslipAuthyCached)" Algorithm="SHA512">
+      <Output TaskParameter="Items" ItemName="_WorkslipAuthyCachedHashed" />
+    </GetFileHash>
+    <Error Condition="'%(_WorkslipAuthyCachedHashed.FileHash)' != '%(_WorkslipAuthyCachedHashed.Expected)'" Text="A cached same-version Authy SDK has different original bytes. Use an isolated package cache." />
+  </Target>
+</Project>

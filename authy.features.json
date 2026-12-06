@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "applicationId": "workslip",
+  "features": [
+    {
+      "key": "power-bi-reporting",
+      "name": "Power BI-rapportering",
+      "description": "Virksomhedsstatistik og den planlagte Power BI-eksport.",
+      "group": "Rapporter",
+      "dependencies": [],
+      "customImplementation": false
+    }
+  ]
+}

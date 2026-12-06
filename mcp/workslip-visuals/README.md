@@ -76,6 +76,8 @@ Demo-geokodning er deterministisk hash omkring Aarhus (56.15, 10.21) for at undg
 
 - Kræver Admin-token — samme `RequireAdmin` som Lederanalyse (`src/BE/WorkslipApi/Endpoints/LeaderAnalysisEndpoints.cs:9`).
 - Ingen secrets committes — brug `{env:WORKSLIP_API_TOKEN}` i `opencode.json`, ikke hardcodet token.
+- Power BI-data og bemandingsgrafer går gennem API'ets aktuelle native rolle-/organisationskontrol og Authy-valget `power-bi-reporting`. Et Admin-token omgår ikke kundens valg.
+- Dashboard-layoutet læser `/api/customer-features` og udelader Power BI/bemanding ved pause eller utilgængelige metadata. Kerne-KPI'er og SLA bevares; en tidligere aktiveret værdi genbruges ikke ved fejl.
 
 ## Næste skridt for engagement
 
