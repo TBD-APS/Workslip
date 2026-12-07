@@ -25,6 +25,7 @@ public static class EndpointConfiguration
         app.MapOrganizationEndpoints();
         app.MapAuthEndpoints();
         app.MapCustomerFeatureEndpoints();
+        app.MapProductMembershipEndpoints();
         app.MapUserEndpoints();
         app.MapJobEndpoints();
         app.MapJobConversationEndpoints();
