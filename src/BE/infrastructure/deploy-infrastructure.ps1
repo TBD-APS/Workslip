@@ -37,6 +37,7 @@ $NormalizedEnvironment = $Environment.ToLowerInvariant()
 $ResourceGroup = "rg-$COMPANY_NAME-$NormalizedEnvironment"
 $AppConfigurationName = "appcs-$COMPANY_NAME-$NormalizedEnvironment"
 $KeyVaultName = "kv-$COMPANY_NAME-$NormalizedEnvironment"
+$PlatformOwnsKeyVault = $KeyVaultName -ieq 'kv-mrsoftwarev2-live'
 $SqlServerName = "db-$COMPANY_NAME-$NormalizedEnvironment-server"
 $SqlDatabaseName = "db-$COMPANY_NAME-$NormalizedEnvironment"
 $Template = Join-Path $InfrastructureRoot 'main.bicep'
@@ -904,10 +905,12 @@ Run without -WhatIf to create it, or create the group first:
         -Scope $appConfigurationScope `
         -PrincipalId $resolvedGlobalAdminId `
         -RoleDefinitionId '5ae67dd6-50cb-40e7-96ff-dc2bfa4b606b'
-    $existingKeyVaultAdministratorRoleAssignmentName = Get-ExistingRoleAssignmentName `
-        -Scope $keyVaultScope `
-        -PrincipalId $resolvedGlobalAdminId `
-        -RoleDefinitionId '00482a5a-887f-4fb3-b363-3b7fe8e74483'
+    $existingKeyVaultAdministratorRoleAssignmentName = if (-not $PlatformOwnsKeyVault) {
+        Get-ExistingRoleAssignmentName `
+            -Scope $keyVaultScope `
+            -PrincipalId $resolvedGlobalAdminId `
+            -RoleDefinitionId '00482a5a-887f-4fb3-b363-3b7fe8e74483'
+    } else { '' }
 
     if (-not [string]::IsNullOrWhiteSpace($existingAppConfigurationDataOwnerRoleAssignmentName)) {
         Write-Host 'Adopting existing App Configuration Data Owner assignment.' -ForegroundColor DarkGray
@@ -937,7 +940,14 @@ Run without -WhatIf to create it, or create the group first:
     }
 
 
+    if ($PlatformOwnsKeyVault -and ($env:WORKSLIP_SQL_ADMIN_PASSWORD -or $env:WORKSLIP_JWT_SIGNING_KEY)) {
+        throw 'The shared Platform vault is not a Workslip rotation target. Use the existing managed secret references.'
+    }
+
     $existingSqlAdminPassword = Get-KeyVaultSecretValue -SecretName $SqlAdminPasswordSecretName
+    if ($PlatformOwnsKeyVault -and [string]::IsNullOrWhiteSpace($existingSqlAdminPassword)) {
+        throw 'The SQL administrator secret is not available from the shared Platform vault. Do not generate or rotate it from Workslip.'
+    }
     $sqlAdminPassword = if (-not [string]::IsNullOrWhiteSpace($env:WORKSLIP_SQL_ADMIN_PASSWORD)) {
         $env:WORKSLIP_SQL_ADMIN_PASSWORD
     } elseif (-not [string]::IsNullOrWhiteSpace($existingSqlAdminPassword)) {
@@ -945,11 +955,15 @@ Run without -WhatIf to create it, or create the group first:
     } else {
         New-SqlAdminPassword
     }
-    $mustStoreSqlAdminPassword = [string]::IsNullOrWhiteSpace($existingSqlAdminPassword) -or
+    $mustStoreSqlAdminPassword = -not $PlatformOwnsKeyVault -and (
+        [string]::IsNullOrWhiteSpace($existingSqlAdminPassword) -or
         -not [string]::IsNullOrWhiteSpace($env:WORKSLIP_SQL_ADMIN_PASSWORD)
+    )
 
-    $existingJwtSigningKey = Get-KeyVaultSecretValue -SecretName $JwtSigningKeySecretName
-    $requestedJwtSigningKey = if (-not [string]::IsNullOrWhiteSpace($env:WORKSLIP_JWT_SIGNING_KEY)) {
+    $existingJwtSigningKey = if (-not $PlatformOwnsKeyVault) { Get-KeyVaultSecretValue -SecretName $JwtSigningKeySecretName }
+    $requestedJwtSigningKey = if ($PlatformOwnsKeyVault) {
+        $null
+    } elseif (-not [string]::IsNullOrWhiteSpace($env:WORKSLIP_JWT_SIGNING_KEY)) {
         $env:WORKSLIP_JWT_SIGNING_KEY
     } elseif ([string]::IsNullOrWhiteSpace($existingJwtSigningKey) -or $existingJwtSigningKey.Length -lt 64) {
         New-CryptographicSecret -ByteLength 64
@@ -1043,12 +1057,16 @@ Run without -WhatIf to create it, or create the group first:
         throw 'Deployment output MANAGED_IDENTITY_CLIENT_ID was empty.'
     }
 
-    $managedIdentitySqlConnectionString = "Server=tcp:$SqlServerName.database.windows.net,1433;Initial Catalog=$SqlDatabaseName;Authentication=Active Directory Managed Identity;User Id=$managedIdentityClientId;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
-    Set-KeyVaultSecretFromMemory -SecretName $SqlConnectionSecretName -SecretValue $managedIdentitySqlConnectionString
+    if (-not $PlatformOwnsKeyVault) {
+        $managedIdentitySqlConnectionString = "Server=tcp:$SqlServerName.database.windows.net,1433;Initial Catalog=$SqlDatabaseName;Authentication=Active Directory Managed Identity;User Id=$managedIdentityClientId;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+        Set-KeyVaultSecretFromMemory -SecretName $SqlConnectionSecretName -SecretValue $managedIdentitySqlConnectionString
+    }
     Set-AppConfigurationKeyVaultReference -Key 'Azure:Sql:ConnectionString' -SecretName $SqlConnectionSecretName
 
     Remove-AppConfigurationKeyIfPresent -Key 'Azure:AdOAuth:ClientSecret'
-    Disable-KeyVaultSecretIfPresent -SecretName $LegacyOAuthClientSecretName
+    if (-not $PlatformOwnsKeyVault) {
+        Disable-KeyVaultSecretIfPresent -SecretName $LegacyOAuthClientSecretName
+    }
 
     $sqlAdminGroupId = [string]$outputs.SQL_ADMIN_GROUP_ID.value
     if ([string]::IsNullOrWhiteSpace($sqlAdminGroupId)) {

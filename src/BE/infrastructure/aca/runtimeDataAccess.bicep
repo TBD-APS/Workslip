@@ -26,7 +26,7 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' existing 
   name: storageAccountName
 }
 
-resource keyVaultSecretsUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+resource keyVaultSecretsUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (toLower(keyVaultName) != 'kv-mrsoftwarev2-live') {
   name: guid(keyVault.id, runtimePrincipalId, keyVaultSecretsUserRoleDefinitionId)
   scope: keyVault
   properties: {

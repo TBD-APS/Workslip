@@ -69,6 +69,12 @@ function Test-OwnLock($Resource, $Locks) {
     }).Count -gt 0
 }
 
+$platformVault = @($dataResources | Where-Object {
+    $_.type -ieq 'Microsoft.KeyVault/vaults' -and $_.name -ieq 'kv-mrsoftwarev2-live'
+})
+if ($platformVault.Count -gt 0 -and -not (Test-OwnLock $platformVault[0] $locks)) {
+    throw 'The shared production Key Vault lock is missing. Restore it through Platform before moving any other locks.'
+}
 $toLock = @($dataResources | Where-Object { -not (Test-OwnLock $_ $locks) })
 $broadLocks = @($locks | Where-Object {
     $scope = Get-LockScope $_.id

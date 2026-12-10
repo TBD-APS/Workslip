@@ -9,7 +9,7 @@ resource communicationService 'Microsoft.Communication/communicationServices@202
   name: communicationServiceName
 }
 
-resource acsConnectionStringSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
+resource acsConnectionStringSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = if (toLower(keyVaultName) != 'kv-mrsoftwarev2-live') {
   parent: keyVault
   name: 'Azure--Acs--ConnectionString'
   properties: {
@@ -17,9 +17,10 @@ resource acsConnectionStringSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01
   }
 }
 
-var acsConnectionStringSecretUri = 'https://${keyVaultName}.vault.azure.net/secrets/Azure--Acs--ConnectionString'
-var sqlConnectionStringSecretUri = 'https://${keyVaultName}.vault.azure.net/secrets/Azure--Sql--ConnectionString'
-var jwtSigningKeySecretUri = 'https://${keyVaultName}.vault.azure.net/secrets/Jwt--SigningKey'
+var keyVaultSecretBaseUri = 'https://${keyVaultName}${environment().suffixes.keyvaultDns}/secrets'
+var acsConnectionStringSecretUri = '${keyVaultSecretBaseUri}/Azure--Acs--ConnectionString'
+var sqlConnectionStringSecretUri = '${keyVaultSecretBaseUri}/Azure--Sql--ConnectionString'
+var jwtSigningKeySecretUri = '${keyVaultSecretBaseUri}/Jwt--SigningKey'
 
 output acsConnectionStringSecretUri string = acsConnectionStringSecretUri
 output sqlConnectionstring string = sqlConnectionStringSecretUri

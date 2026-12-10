@@ -69,7 +69,7 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-02-01' existing = {
   name: keyVaultName
 }
 
-resource keyVaultSecretsOfficer 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+resource keyVaultSecretsOfficer 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (toLower(keyVaultName) != 'kv-mrsoftwarev2-live') {
   name: guid(keyVault.id, infrastructureIdentity.id, roleDefinitionIds.keyVaultSecretsOfficer)
   scope: keyVault
   properties: {

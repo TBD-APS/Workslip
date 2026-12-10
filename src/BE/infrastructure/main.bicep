@@ -40,6 +40,9 @@ param githubDeploymentIdentityName string = take('id-${companyName}-${toLower(en
 param keyVaultName string             = take('kv-${companyName}-${toLower(environment)}', 24)
 @description('Optional existing Key Vault Administrator role-assignment resource name. Use this only to adopt an equivalent assignment provisioned before this baseline, avoiding a duplicate RBAC assignment during reconcile.')
 param keyVaultAdministratorRoleAssignmentName string = ''
+
+var platformOwnsKeyVault = toLower(keyVaultName) == 'kv-mrsoftwarev2-live'
+var keyVaultSecretBaseUri = 'https://${keyVaultName}${az.environment().suffixes.keyvaultDns}/secrets'
 param communicationServiceName string = take('acs-${companyName}-${toLower(environment)}', 64)
 param emailServiceName string         = take('email-${companyName}-${toLower(environment)}', 64)
 @description('Verified customer-managed ACS email domain used by production deployments.')
@@ -307,7 +310,7 @@ module dynamicAppConfigValues './dynamicConfig.bicep' = {
   params: {
     appConfigurationName: appConfiguration.name
 
-    jwtSigninKey: keyVaultConfigs.outputs.jwtSigninKey
+    jwtSigninKey: '${keyVaultSecretBaseUri}/Jwt--SigningKey'
     managedIdentityClientId: identity.properties.clientId
     appConfigurationEndpoint: 'https://${appConfiguration.name}.azconfig.io'
 
@@ -315,7 +318,7 @@ module dynamicAppConfigValues './dynamicConfig.bicep' = {
     clientAppId: EntraAppRegistrations.outputs.ClientAppId
     oauthServerAppId: EntraAppRegistrations.outputs.OAuthAppId
 
-    acsConnectionString: keyVaultConfigs.outputs.acsConnectionStringSecretUri
+    acsConnectionString: '${keyVaultSecretBaseUri}/Azure--Acs--ConnectionString'
     acsSenderAddress: acsSenderAddress
 
     storageAccountName: storageAccount.name
@@ -325,8 +328,9 @@ module dynamicAppConfigValues './dynamicConfig.bicep' = {
     powerBiExportEnabled: powerBiExportEnabled
     applicationInsightsConnectionString: appInsights.properties.ConnectionString
 
-    sqlConnectionString: keyVaultConfigs.outputs.sqlConnectionstring
+    sqlConnectionString: '${keyVaultSecretBaseUri}/Azure--Sql--ConnectionString'
   }
+  dependsOn: [keyVaultConfigs]
 }
 
 //Added so other apps can read directly from app config (azure functions, web api osv..)
@@ -341,7 +345,7 @@ resource appConfigurationRoleIdentity 'Microsoft.Authorization/roleAssignments@2
 }
 
 //App configuration can read key vault refs from the keyvault directly
-resource keyVaultSecretsUserForApp 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+resource keyVaultSecretsUserForApp 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!platformOwnsKeyVault) {
   name: guid(keyVault.id, identity.id, roles.keyVaultSecretsUserRole)
   scope: keyVault
   properties: {
@@ -352,6 +356,7 @@ resource keyVaultSecretsUserForApp 'Microsoft.Authorization/roleAssignments@2022
       roles.keyVaultSecretsUserRole
     )
   }
+  dependsOn: [managedKeyVault]
 }
 
 //I as admin have full control over app config
@@ -375,7 +380,13 @@ resource appConfigurationDataOwnerForAdmin 'Microsoft.Authorization/roleAssignme
 // RBAC-mode only (no access policies). Identity gets Secrets User.
 // ──────────────────────────────────────────────────────────────────────────────
 
-resource keyVault 'Microsoft.KeyVault/vaults@2023-02-01' = {
+resource keyVault 'Microsoft.KeyVault/vaults@2023-02-01' existing = {
+  name: keyVaultName
+}
+
+// The deployed live vault is an existing Platform dependency. Keep legacy
+// isolated bootstrap behavior for other vault names only.
+resource managedKeyVault 'Microsoft.KeyVault/vaults@2023-02-01' = if (!platformOwnsKeyVault) {
   name: keyVaultName
   location: location
   tags: tags
@@ -389,16 +400,17 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-02-01' = {
   }
 }
 
-module keyVaultConfigs './keyvaultConfig.bicep' = {
+module keyVaultConfigs './keyvaultConfig.bicep' = if (!platformOwnsKeyVault) {
   name: 'key-vault-secrets'
   params: {
     keyVaultName: keyVault.name
     communicationServiceName: communicationService.name
   }
+  dependsOn: [managedKeyVault]
 }
 
 //I as admin have full control over keyvault
-resource keyVaultSecretsOfficerForAdmin 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+resource keyVaultSecretsOfficerForAdmin 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!platformOwnsKeyVault) {
   name: empty(keyVaultAdministratorRoleAssignmentName)
     ? guid(keyVault.id, globalAdminId, roles.keyVaultAdministrator)
     : keyVaultAdministratorRoleAssignmentName
@@ -411,6 +423,7 @@ resource keyVaultSecretsOfficerForAdmin 'Microsoft.Authorization/roleAssignments
       roles.keyVaultAdministrator
     )
   }
+  dependsOn: [managedKeyVault]
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
