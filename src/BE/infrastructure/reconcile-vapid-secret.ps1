@@ -14,6 +14,12 @@ $NormalizedEnvironment = $Environment.ToLowerInvariant()
 $ResourceGroup = "rg-$CompanyName-$NormalizedEnvironment"
 $AppConfigurationName = "appcs-$CompanyName-$NormalizedEnvironment"
 $KeyVaultName = "kv-$CompanyName-$NormalizedEnvironment"
+# The shared production vault is managed by Platform. Never fall back to
+# generating or storing a key in that vault from the Workslip deploy helper.
+if (-not $ValidateOnly -and $KeyVaultName -ieq 'kv-mrsoftwarev2-live') {
+    Write-Host 'Shared production VAPID secret is managed by Platform. Workslip makes no changes.' -ForegroundColor Cyan
+    return
+}
 $WebApiName = "api-$CompanyName-$NormalizedEnvironment"
 $SecretName = 'Vapid--PrivateKey'
 $ConfigurationKey = 'Vapid:PrivateKey'

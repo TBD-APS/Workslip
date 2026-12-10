@@ -12,6 +12,7 @@ param githubEnvironment string
 var normalizedEnvironment = toLower(environment)
 var identityName = take('id-${companyName}-${normalizedEnvironment}-infra-github', 128)
 var keyVaultName = take('kv-${companyName}-${normalizedEnvironment}', 24)
+var platformOwnsLiveAccess = toLower(keyVaultName) == 'kv-mrsoftwarev2-live'
 var appConfigurationName = take('appcs-${companyName}-${normalizedEnvironment}', 50)
 
 var roleDefinitionIds = {
@@ -45,7 +46,7 @@ resource githubFederatedCredential 'Microsoft.ManagedIdentity/userAssignedIdenti
   }
 }
 
-resource resourceGroupContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+resource resourceGroupContributor 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!platformOwnsLiveAccess) {
   name: guid(resourceGroup().id, infrastructureIdentity.id, roleDefinitionIds.contributor)
   scope: resourceGroup()
   properties: {
@@ -55,7 +56,7 @@ resource resourceGroupContributor 'Microsoft.Authorization/roleAssignments@2022-
   }
 }
 
-resource resourceGroupRbacAdministrator 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+resource resourceGroupRbacAdministrator 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!platformOwnsLiveAccess) {
   name: guid(resourceGroup().id, infrastructureIdentity.id, roleDefinitionIds.roleBasedAccessControlAdministrator)
   scope: resourceGroup()
   properties: {
@@ -69,7 +70,7 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-02-01' existing = {
   name: keyVaultName
 }
 
-resource keyVaultSecretsOfficer 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (toLower(keyVaultName) != 'kv-mrsoftwarev2-live') {
+resource keyVaultSecretsOfficer 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!platformOwnsLiveAccess) {
   name: guid(keyVault.id, infrastructureIdentity.id, roleDefinitionIds.keyVaultSecretsOfficer)
   scope: keyVault
   properties: {
