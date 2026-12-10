@@ -19,6 +19,15 @@ Locks are kept on the resources that hold data:
 - every storage account;
 - every key vault.
 
+The shared production Key Vault `kv-mrsoftwarev2-live` and its existing
+`protect-data` lock are Platform-owned. Keep all existing secret references and
+access grants. Workslip must not create or update the vault, write secret
+versions, or change its identity grants from a deployment. Existing consumers
+continue to use the same vault URI. The legacy SQL reconciliation still needs
+its existing administrator secret read; incoming secret override variables
+are not accepted for this shared vault. If a replacement Workslip identity
+needs access later, coordinate that grant with Platform before deployment.
+
 A lock on a database does not cover the server's firewall rules, which are its siblings, so deploys can clean up again. Container Apps, App Configuration and the registry are rebuilt from IaC, so they carry no lock.
 
 ## What the migration step does now
@@ -40,7 +49,7 @@ Run this as a user who may manage locks (Owner or User Access Administrator):
 ```
 
 With `-Apply` the script:
-1. creates a `protect-data` `CanNotDelete` lock on each unlocked database, storage account and key vault;
+1. creates a `protect-data` `CanNotDelete` lock on each unlocked database, storage account and non-Platform key vault; if the Platform vault lock is missing, stops for the Platform owner instead;
 2. reads the locks back and stops before removing anything if a data resource is still unlocked;
 3. removes the `CanNotDelete` locks on the subscription and on resource groups;
 4. deletes leftover `AllowDatabaseMigration-*` firewall rules.
