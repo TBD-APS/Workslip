@@ -146,7 +146,15 @@ The ordinary API runtime identity has normal data read/write access and must **n
 
 ## Secret lifecycle
 
-The full deployment owns these versionless Key Vault references:
+For the shared production vault (`kv-mrsoftwarev2-live`), Platform owns the
+vault and secret lifecycle. Workslip configures versionless references to
+existing secrets, but does not create, rotate, or disable secrets in that
+vault. The existing SQL administrator secret remains a read-only prerequisite
+for legacy SQL infrastructure reconciliation. Do not pass
+`WORKSLIP_SQL_ADMIN_PASSWORD` or `WORKSLIP_JWT_SIGNING_KEY` to that shared
+production deployment; use the Platform secret rotation procedure instead.
+
+For other vaults, the full deployment retains the legacy lifecycle below:
 
 | Configuration key | Key Vault secret | Behaviour |
 |---|---|---|
