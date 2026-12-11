@@ -193,17 +193,26 @@ internal sealed class AuthyTestDatabase : IAsyncDisposable
     public static async Task<AuthyTestDatabase> CreateAsync()
     {
         var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
-        var options = new DbContextOptionsBuilder<SqlDbContext>()
-            .UseSqlite(connection)
-            .AddInterceptors(SqliteSchemaCompatibilityInterceptor.Instance, new TenantIntegrityInterceptor())
-            .Options;
-        await using (var context = new SqlDbContext(options))
+        try
         {
-            await context.Database.EnsureCreatedAsync();
-        }
+            await connection.OpenAsync();
+            var options = new DbContextOptionsBuilder<SqlDbContext>()
+                .UseSqlite(connection)
+                .AddInterceptors(SqliteSchemaCompatibilityInterceptor.Instance, new TenantIntegrityInterceptor())
+                .Options;
+            await using (var context = new SqlDbContext(options))
+            {
+                await context.Database.EnsureCreatedAsync();
+            }
 
-        return new AuthyTestDatabase(connection, options);
+            // The database owns the connection from here and disposes it.
+            return new AuthyTestDatabase(connection, options);
+        }
+        catch
+        {
+            await connection.DisposeAsync();
+            throw;
+        }
     }
 
     public SqlDbContext NewContext() => new(options);

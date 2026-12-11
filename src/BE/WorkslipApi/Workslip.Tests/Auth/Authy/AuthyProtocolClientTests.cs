@@ -11,12 +11,13 @@ namespace Workslip.Tests.Auth.Authy;
 public sealed class AuthyProtocolClientTests : IDisposable
 {
     private readonly FakeAuthyServer authy = new();
+    private readonly HttpClient http;
     private readonly AuthyProtocolClient client;
 
     public AuthyProtocolClientTests()
     {
         var settings = AuthyTestIds.Settings();
-        var http = new HttpClient(authy, disposeHandler: false);
+        http = new HttpClient(authy, disposeHandler: false);
         client = new AuthyProtocolClient(http, settings, new AuthySigningKeys(settings, http), NullLogger<AuthyProtocolClient>.Instance);
     }
 
@@ -129,5 +130,9 @@ public sealed class AuthyProtocolClientTests : IDisposable
         Assert.Null(result.AccessToken);
     }
 
-    public void Dispose() => authy.Dispose();
+    public void Dispose()
+    {
+        http.Dispose();
+        authy.Dispose();
+    }
 }

@@ -63,10 +63,9 @@ public sealed record AuthyPerson(Guid ObjectId, bool Superadmin, long AccessVers
 
         try
         {
-            foreach (var claim in claims)
+            // Deserializing to JsonElement yields a detached element: nothing to dispose.
+            foreach (var root in claims.Select(claim => JsonSerializer.Deserialize<JsonElement>(claim.Value)))
             {
-                using var document = JsonDocument.Parse(claim.Value);
-                var root = document.RootElement;
                 if (root.ValueKind == JsonValueKind.Array)
                 {
                     foreach (var item in root.EnumerateArray())
