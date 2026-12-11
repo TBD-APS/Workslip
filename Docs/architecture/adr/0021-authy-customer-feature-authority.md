@@ -26,7 +26,10 @@ implemented customer-feature authority.
    explicit native-organization-to-Authy-organization mappings and a registered
    machine metadata connection. Neither Entra tenant IDs, email, GitHub merger
    IDs nor request parameters infer an Authy customer or owner.
-2. **Keep native admission authoritative.** HTTP requests require the existing
+2. **Keep native admission authoritative.** (Amended by
+   [ADR 0022](0022-authy-admits-people-to-mapped-organizations.md): for
+   explicitly mapped organizations, Authy admits people and decides their role
+   at Authy sign-in.) HTTP requests require the existing
    native Admin policy and a current native actor/organization check around the
    SDK wait. Signed Superadmin organization sessions retain their existing
    home/target semantics. Report reads check again before returning data. The

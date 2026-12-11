@@ -11,7 +11,10 @@
 the boundary. Power BI reporting is the first installed customer capability.
 The six existing broad module families are not represented as fully integrated
 customer switches. Native sign-in, roles, organization/delegation and resource
-authorization remain Workslip-owned.
+authorization remain Workslip-owned, except that "Log ind med Authy" admits
+people to explicitly mapped organizations and sets their role there
+([ADR 0022](../architecture/adr/0022-authy-admits-people-to-mapped-organizations.md),
+[Authy login](authy-login.md)).
 
 ## Explicit registration
 
