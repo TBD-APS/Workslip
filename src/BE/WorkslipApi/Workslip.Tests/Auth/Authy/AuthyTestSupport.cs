@@ -181,36 +181,35 @@ internal sealed class FakeAuthyServer : HttpMessageHandler, IDisposable
 /// <summary>An in-memory SQLite database with the full EF model.</summary>
 internal sealed class AuthyTestDatabase : IAsyncDisposable
 {
-    private readonly SqliteConnection connection;
+    // Owned for the database's lifetime: an in-memory SQLite database lives as
+    // long as its connection stays open.
+    private readonly SqliteConnection connection = new("Data Source=:memory:");
     private readonly DbContextOptions<SqlDbContext> options;
 
-    private AuthyTestDatabase(SqliteConnection connection, DbContextOptions<SqlDbContext> options)
+    private AuthyTestDatabase()
     {
-        this.connection = connection;
-        this.options = options;
+        options = new DbContextOptionsBuilder<SqlDbContext>()
+            .UseSqlite(connection)
+            .AddInterceptors(SqliteSchemaCompatibilityInterceptor.Instance, new TenantIntegrityInterceptor())
+            .Options;
     }
 
     public static async Task<AuthyTestDatabase> CreateAsync()
     {
-        var connection = new SqliteConnection("Data Source=:memory:");
+        var database = new AuthyTestDatabase();
         try
         {
-            await connection.OpenAsync();
-            var options = new DbContextOptionsBuilder<SqlDbContext>()
-                .UseSqlite(connection)
-                .AddInterceptors(SqliteSchemaCompatibilityInterceptor.Instance, new TenantIntegrityInterceptor())
-                .Options;
-            await using (var context = new SqlDbContext(options))
+            await database.connection.OpenAsync();
+            await using (var context = database.NewContext())
             {
                 await context.Database.EnsureCreatedAsync();
             }
 
-            // The database owns the connection from here and disposes it.
-            return new AuthyTestDatabase(connection, options);
+            return database;
         }
         catch
         {
-            await connection.DisposeAsync();
+            await database.DisposeAsync();
             throw;
         }
     }
