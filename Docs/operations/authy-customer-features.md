@@ -137,3 +137,43 @@ a synthetic test is not production registration, deployment or activation.
 Observe the actual serving revision through the existing release path before
 claiming production behavior. No new vault, human data role or restoration is
 part of this integration.
+
+## Read-only membership snapshots
+
+The membership reader is a separate, optional integration. Workslip owns native
+users, roles, filials and invitations. Register an entry under
+`Authy:ProductMemberships:Installations` with `InstallationId`, `OrganizationId`
+(the Authy ID), and `NativeOrganizationId` (the Workslip ID). Set
+`Authy:ProductMemberships:Issuer` to the approved Authy HTTPS origin and
+`Authy:ProductMemberships:ClientId` to the registered app ID. The Workslip
+Entra tenant is read from `Azure:AdOAuth:TenantId`. Authy must independently
+allow the same tuple and the Workslip origin. Configure an existing native
+organization only after verifying its data boundary. Separate test and
+production installations must use different native organization IDs in v1.
+
+The private GET at `/api/integrations/authy/memberships/v1` accepts a short-lived
+Authy-signed membership proof. Its dedicated audience and purpose are valid for
+this read only. The receiver matches that proof's organization and installation
+claims against its configuration and requires a current native Admin in the
+selected organization, matched by tenant issuer and Entra object ID. A native
+Admin sees the same user kind as their own account and never receives platform
+Superadmin records. Branch rows must belong to the same native organization.
+Foreign, missing, ambiguous or oversized sources fail closed. Existing login
+and membership operations use their own authentication schemes.
+
+The snapshot is generated on request and marked private and non-cacheable.
+It contains native record IDs, display names, tenant-bound identity pairs, native
+roles, branch names/IDs and membership or invitation status for the authorized
+organization. The new response carries no email, phone number, invitation
+secret or credentials. Workslip and Authy keep no copy of the snapshot. An
+effective status describes the current native role and linked identity;
+invitation-only records stay pending or denied when expired or revoked.
+Ordinary profile, membership and invitation retention remain governed by the
+native Workslip records.
+
+This is a display flow for authorized identity administrators. The product
+owner must verify the controller's purpose and permission for the selected
+installation and record the identity-service processing and retention assessment
+before hosted activation. This contract makes no external Graph calls,
+automated decisions or entitlement changes. To roll back, remove the mapping
+on both sides. Removing the Workslip configuration unregisters the route.

@@ -52,6 +52,7 @@ try
     RunStartupPhase(4, "Configure authentication", () =>
     {
         builder.ConfigureAuthentication();
+        builder.ConfigureProductMemberships();
     });
 
     RunStartupPhase(5, "Configure logging and telemetry", () =>
