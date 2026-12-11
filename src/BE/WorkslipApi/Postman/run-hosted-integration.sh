@@ -8,6 +8,7 @@ API_URL="http://127.0.0.1:5262"
 SQL_CONTAINER="workslip-postman-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-0}-$$"
 BACKEND_LOG="${RUNNER_TEMP:-/tmp}/workslip-postman-backend.log"
 BACKEND_PID=""
+source "${REPO_ROOT}/tools/boney/authy-fixture.sh"
 
 cleanup() {
   if [[ -n "${BACKEND_PID}" ]]; then
@@ -15,6 +16,7 @@ cleanup() {
     wait "${BACKEND_PID}" >/dev/null 2>&1 || true
   fi
   docker rm --force "${SQL_CONTAINER}" >/dev/null 2>&1 || true
+  stop_workslip_customer_fixture
 }
 trap cleanup EXIT
 
@@ -132,6 +134,18 @@ auth_token="$(get_dev_token 'superadmin@17v3ygzs.mailosaur.net')"
 admin_token="$(get_dev_token 'admin@17v3ygzs.mailosaur.net')"
 user_token="$(get_dev_token 'user@17v3ygzs.mailosaur.net')"
 auditor_token="$(get_dev_token 'auditor@17v3ygzs.mailosaur.net')"
+start_workslip_customer_fixture "$admin_token"
+
+run_customer_feature_contract() {
+  npx --yes newman run "${SCRIPT_DIR}/authy_reporting.postman_collection.json" \
+    --env-var "baseUrl=${API_URL}" --env-var "featureFixtureBase=${WORKSLIP_CUSTOMER_METADATA_UX}" \
+    --env-var "adminToken=${admin_token}" --env-var "userToken=${user_token}" --reporters cli \
+    --timeout-request 30000 --bail
+}
+if [[ "${WORKSLIP_POSTMAN_FOCUSED_CUSTOMER_FEATURES_ONLY:-false}" == "true" ]]; then
+  run_customer_feature_contract
+  exit 0
+fi
 
 if [[ "${WORKSLIP_POSTMAN_FOCUSED_REFRESH_ONLY:-false}" == "true" ]]; then
   echo "Running focused refresh-session rotation and logout contract."
@@ -174,6 +188,9 @@ npx --yes newman run "${SCRIPT_DIR}/refresh_session.postman_collection.json" \
   --reporters cli \
   --timeout-request 30000 \
   --bail
+
+echo "Running native customer-feature admission against the isolated SQL/API."
+run_customer_feature_contract
 
 echo "Running main Postman collection with Newman against the isolated local API."
 WORKSLIP_INTEGRATION_BASE_URL="${API_URL}" \

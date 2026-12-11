@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import process from 'node:process';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
 import { requireLoopbackOrigin, seedLocalBrowserSession } from './playwright-ephemeral-auth.mjs';
 
 const APP_URL = requireLoopbackOrigin(
@@ -182,10 +184,102 @@ async function exerciseNormalUser() {
   await context.close();
 }
 
+async function exerciseCustomerChoice(contextOptions, label) {
+  const fixture = requireLoopbackOrigin(process.env.WORKSLIP_CUSTOMER_METADATA_UX, 'WORKSLIP_CUSTOMER_METADATA_UX');
+  const setState = async (state) => {
+    const response = await fetch(`${fixture}/__state`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state) });
+    assert.equal(response.status, 200, 'Owned synthetic metadata state must update.');
+  };
+  const context = await browser.newContext({ ...contextOptions, locale: 'da-DK', timezoneId: 'Europe/Copenhagen' });
+  const session = await seedLocalBrowserSession(context, { appUrl: APP_URL, apiUrl: API_URL, email: ADMIN_EMAIL });
+  const page = await context.newPage();
+  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  const evidence = path.join(process.env.WORKSLIP_PLAYWRIGHT_EVIDENCE_DIR || path.join(process.cwd(), 'artifacts'), 'customer-features');
+  await mkdir(evidence, { recursive: true });
+  try {
+    await setState({ enabled: true, unavailable: false, foreignScope: false });
+    // A direct Timer visit must not depend on Lederanalyse's lazy-loaded CSS.
+    await page.goto(`${APP_URL}/app/timer`, { waitUntil: 'domcontentloaded', timeout: UI_TIMEOUT });
+    await page.waitForFunction(() => document.getElementById('power-bi-module-status')?.dataset.state === 'enabled', undefined, { timeout: UI_TIMEOUT });
+    await page.locator('#power-bi-module-status').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(evidence, `${label}-first-timer.png`), fullPage: true });
+    await page.goto(`${APP_URL}/app/lederanalyse`, { waitUntil: 'domcontentloaded', timeout: UI_TIMEOUT });
+    await page.locator('#leader-analysis-powerbi').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
+    await page.locator('#leader-analysis-kpi-active').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
+    const core = await page.locator('#leader-analysis-kpi-active').textContent();
+    assert.equal(await page.locator('#power-bi-module-status').getAttribute('data-state'), 'enabled');
+    assert.equal(await page.locator('#power-bi-manage-modules').getAttribute('href'),
+      'https://authy.mrsoftware.dk/apps/a5400000-0000-4000-8000-000000000001/organizations/a5400000-0000-4000-8000-000000000004/features');
+    await setState({ enabled: false });
+    await page.locator('#power-bi-check-modules').click();
+    await page.waitForFunction(() => document.getElementById('power-bi-module-status')?.dataset.state === 'disabled', undefined, { timeout: UI_TIMEOUT });
+    assert.equal(await page.locator('#leader-analysis-powerbi').count(), 0);
+    assert.equal(await page.locator('#leader-analysis-bemanding').count(), 0);
+    assert.equal(await page.locator('#leader-analysis-sagsokonomi').count(), 0);
+    assert.equal(await page.locator('#leader-analysis-kpi-active').textContent(), core);
+    const denied = await context.request.get(`${API_URL}/api/worksheets/all/report/power-bi/data?historyMonths=1`,
+      { headers: { Authorization: `Bearer ${session.token}` } });
+    assert.equal(denied.status(), 403); assert.equal((await denied.json()).error, 'customer_feature_disabled');
+    await page.screenshot({ path: path.join(evidence, `${label}-paused.png`), fullPage: true });
+
+    await page.goto(`${APP_URL}/app/timer`, { waitUntil: 'domcontentloaded', timeout: UI_TIMEOUT });
+    await page.waitForFunction(() => document.getElementById('power-bi-module-status')?.dataset.state === 'disabled', undefined, { timeout: UI_TIMEOUT });
+    assert.equal(await page.locator('#timer-power-bi-report').count(), 0);
+    const csvButton = page.locator('#hours-export-csv-button');
+    const hasDesktopCsv = page.viewportSize().width > 760;
+    assert.equal(await csvButton.count(), 1, 'The native CSV action remains mounted while the customer report is paused.');
+    assert.equal(await csvButton.isVisible(), hasDesktopCsv, 'Preserve the existing desktop CSV / phone PDF layout.');
+    if (hasDesktopCsv) {
+      const downloading = page.waitForEvent('download', { timeout: UI_TIMEOUT });
+      await csvButton.click();
+      const csv = await downloading;
+      assert.ok(csv.suggestedFilename().endsWith('.csv'), 'Paused customer reporting must retain the real native CSV download.');
+      assert.equal(await csv.failure(), null);
+    }
+    await page.locator('#hours-export-preview-button').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
+    await setState({ enabled: true });
+    const configured = page.waitForResponse(response => new URL(response.url()).pathname === '/api/worksheets/all/report/power-bi', { timeout: UI_TIMEOUT });
+    await page.locator('#power-bi-check-modules').click();
+    assert.equal((await configured).status(), 200);
+    await setState({ unavailable: true });
+    const unavailable = page.waitForResponse(response => new URL(response.url()).pathname === '/api/customer-features' && response.status() === 503, { timeout: UI_TIMEOUT });
+    await page.locator('#power-bi-check-modules').click();
+    await unavailable;
+    await page.waitForFunction(() => document.getElementById('power-bi-module-status')?.dataset.state === 'unavailable', undefined, { timeout: UI_TIMEOUT });
+    assert.equal(await page.locator('#timer-power-bi-frame').count(), 0);
+    assert.equal(await page.locator('#timer-power-bi-open').count(), 0);
+    assert.equal(await csvButton.isVisible(), hasDesktopCsv);
+    const previewing = page.waitForResponse(response => response.request().method() === 'GET'
+      && new URL(response.url()).pathname === '/api/worksheets/all/report/pdf/preview', { timeout: UI_TIMEOUT });
+    await page.locator('#hours-export-preview-button').click();
+    assert.equal((await previewing).status(), 200, 'The actual native PDF preview must remain available during a metadata outage.');
+    await page.locator('#hours-pdf-preview-page-0').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
+    await page.locator('#hours-pdf-preview-close').click();
+    await page.locator('#hours-pdf-preview-dialog').waitFor({ state: 'hidden', timeout: UI_TIMEOUT });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= page.viewportSize().width + 2,
+      'Native export and unavailable module controls must fit the viewport.');
+    await page.screenshot({ path: path.join(evidence, `${label}-unavailable.png`), fullPage: true });
+    await setState({ unavailable: false, enabled: true });
+    await page.locator('#power-bi-check-modules').click();
+    await page.waitForFunction(() => document.getElementById('power-bi-module-status')?.dataset.state === 'enabled', undefined, { timeout: UI_TIMEOUT });
+    await page.goto(`${APP_URL}/app/lederanalyse`, { waitUntil: 'domcontentloaded', timeout: UI_TIMEOUT });
+    await page.locator('#leader-analysis-powerbi').waitFor({ state: 'visible', timeout: UI_TIMEOUT });
+    const width = page.viewportSize().width;
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width + 2, 'Module controls must fit the viewport.');
+    await page.screenshot({ path: path.join(evidence, `${label}-enabled.png`), fullPage: true });
+    assert.deepEqual(errors, []);
+  } finally {
+    await setState({ enabled: true, unavailable: false, foreignScope: false });
+    await context.close();
+  }
+}
+
 try {
   await exerciseAdmin({ viewport: { width: 1280, height: 800 } }, 'admin-desktop');
   await exerciseAdmin(devices['iPhone 13'], 'admin-mobile');
   await exerciseNormalUser();
+  await exerciseCustomerChoice({ viewport: { width: 1280, height: 800 } }, 'modules-desktop');
+  await exerciseCustomerChoice(devices['iPhone 13'], 'modules-phone');
   console.log('[playwright] Live Admin Lederanalyse + Timer Power BI integration passed on desktop/mobile.');
 } finally {
   await browser.close();

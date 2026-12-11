@@ -1,0 +1,40 @@
+.power-bi-module-status {
+  min-width: 0;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.power-bi-module-status-copy {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.power-bi-module-status-copy h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-body);
+}
+
+.power-bi-module-status-copy p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.power-bi-module-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.power-bi-module-status-actions .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}

@@ -53,6 +53,7 @@ namespace Workslip.Api.Endpoints
                 });
             })
             .Produces(StatusCodes.Status200OK)
+            .AddEndpointFilter<PowerBiFeatureFilter>()
             .RequireAuthorization(AuthPolicies.RequireAdmin);
 
             group.MapGet("/all/report/power-bi/data", async (
@@ -166,6 +167,7 @@ namespace Workslip.Api.Endpoints
             })
             .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status401Unauthorized)
+            .AddEndpointFilter<PowerBiFeatureFilter>()
             .RequireAuthorization(AuthPolicies.RequireAdmin)
             .ExcludeFromDescription();
 

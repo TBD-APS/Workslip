@@ -52,6 +52,22 @@ bash src/BE/WorkslipApi/Postman/run-hosted-integration.sh
 
 It requires Docker, .NET, Node.js, `curl` and `openssl`, all supplied by the GitHub-hosted job after its setup steps.
 
+### Authy customer reporting boundary
+
+The regular hosted runner also executes `authy_reporting.postman_collection.json`
+against its disposable SQL Server and native API. An explicit Development-only
+loopback fixture performs the original SDK's signed exchange. It verifies native
+authentication/roles before any metadata read, exact customer scope, revision zero,
+the live SQL reporting endpoint, customer pause, provider outage and recovery.
+The fixture never selects a production connection or sends employee/report data
+to Authy. Run this boundary alone with:
+
+```bash
+WORKSLIP_POSTMAN_FOCUSED_CUSTOMER_FEATURES_ONLY=true bash src/BE/WorkslipApi/Postman/run-hosted-integration.sh
+```
+
+JSON parsing alone does not establish that these HTTP assertions passed.
+
 ### Approved-case correction regression
 
 The hosted runner also executes `job_correction.postman_collection.json` with synthetic Admin/User identities. It creates a Diverse case to isolate lifecycle routing from KLS form validation, submits it as the employee, reassigns it to the reviewer, approves and reopens it, then reads back the employee assignment and correction notification. It also checks that a repeated reopen does not duplicate the notification and that resubmission followed by rejection still notifies the employee.
