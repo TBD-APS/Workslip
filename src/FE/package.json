@@ -67,8 +67,9 @@
   },
   "overrides": {
     "ejs": "5.0.1",
-    "glob": "13.0.6",
-    "js-yaml": "4.3.2"
+    "glob": "14.0.9",
+    "js-yaml": "4.3.2",
+    "minimatch": "11.0.12"
   },
   "allowScripts": {
     "esbuild@0.28.1": true
