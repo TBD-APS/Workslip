@@ -6,6 +6,7 @@ import { reportFrontendError } from '../applicationInsights';
 import { FullscreenSystemState } from '../components/common/FullscreenSystemState';
 import { NotFoundPage } from '../components/common/NotFoundPage';
 import { Login } from '../features/auth/routes/Login';
+import { AuthyCallback } from '../features/auth/routes/AuthyCallback';
 import { ErrorFallback } from '../providers/ErrorFallback';
 import { RoleGuard } from '../providers/permissions';
 import { FeatureGate } from '../providers/moduleAccess';
@@ -284,6 +285,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <Login /> },
       { path: '/login', element: <Login /> },
+      { path: '/auth/callback', element: <AuthyCallback /> },
       { path: '/invite/callback', element: <InviteAccept /> },
       { path: '/invite/:token', element: <InviteAccept /> },
       {

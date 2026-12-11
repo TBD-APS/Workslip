@@ -31,6 +31,13 @@ const { authState, authMocks, entraMocks } = vi.hoisted(() => ({
   },
 }));
 
+// Authy login is covered by Login.authy.test.tsx; here it is simply not configured.
+vi.mock('../api/authyLogin', () => ({
+  isAuthyConfigured: () => false,
+  startAuthyLogin: vi.fn(),
+  useAuthyLoginConfiguration: () => ({ data: undefined }),
+}));
+
 vi.mock('../../../providers/useAuth', () => ({
   useAuth: () => ({
     hasAuthToken: authState.hasAuthToken,

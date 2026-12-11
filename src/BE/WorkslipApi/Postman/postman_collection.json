@@ -643,6 +643,93 @@
               }
             }
           ]
+        },
+        {
+          "name": "Auth - Authy login off without configuration",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/authy/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "authy",
+                "config"
+              ]
+            },
+            "description": "Without an AuthyLogin section the login page hides \"Log ind med Authy\": the public configuration says enabled=false and is never cached."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Authy login is off by default', function () { pm.expect(pm.response.json().enabled).to.eql(false); });",
+                  "pm.test('No client id leaks when off', function () { pm.expect(pm.response.json().clientId ?? null).to.eql(null); });",
+                  "pm.test('Not cached', function () { pm.expect(pm.response.headers.get('Cache-Control') || '').to.include('no-store'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Auth - Authy login refused without configuration",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/authy-login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "authy-login"
+              ]
+            },
+            "description": "Without an AuthyLogin section the Authy sign-in endpoint refuses every token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accessToken\": \"synthetic-not-a-token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Refused as disabled', function () { pm.expect(pm.response.json().error).to.eql('authy_login_disabled'); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

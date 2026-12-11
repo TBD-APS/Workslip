@@ -1,5 +1,6 @@
 import { apiClient } from '../../../lib/axios';
 import type { AuthTokenResponse } from '../../../api/generated/models';
+import { randomUrlSafe, sha256Base64Url } from './pkce';
 
 const PKCE_KEY = 'workslip.loginPkce';
 
@@ -262,21 +263,3 @@ const exchangeCodeForToken = async (
 
   return payload.access_token as string;
 };
-
-const randomUrlSafe = (byteLength: number) => {
-  const bytes = new Uint8Array(byteLength);
-  crypto.getRandomValues(bytes);
-  return base64Url(bytes);
-};
-
-const sha256Base64Url = async (value: string) => {
-  const data = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return base64Url(new Uint8Array(digest));
-};
-
-const base64Url = (bytes: Uint8Array) =>
-  btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '');

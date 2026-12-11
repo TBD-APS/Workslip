@@ -2,6 +2,13 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Authy login is covered by Login.authy.test.tsx; here it is simply not configured.
+vi.mock('../api/authyLogin', () => ({
+  isAuthyConfigured: () => false,
+  startAuthyLogin: vi.fn(),
+  useAuthyLoginConfiguration: () => ({ data: undefined }),
+}));
+
 vi.mock('../../../providers/useAuth', () => ({
   useAuth: () => ({
     hasAuthToken: false,

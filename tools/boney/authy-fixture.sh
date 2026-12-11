@@ -43,3 +43,36 @@ stop_workslip_customer_fixture() {
     rm -rf -- "$WORKSLIP_CUSTOMER_FIXTURE_DIRECTORY"
   fi
 }
+
+# Starts the synthetic loopback Authy for the "Log ind med Authy" journey and
+# exports AuthyLogin__* for the next API start. The caller restarts the API.
+start_workslip_authy_login_fixture() {
+  local native_organization="$1" redirect_uri="$2" environment_file
+  WORKSLIP_AUTHY_LOGIN_DIRECTORY=$(mktemp -d)
+  environment_file="${WORKSLIP_AUTHY_LOGIN_DIRECTORY}/synthetic.env"
+  node "${REPO_ROOT}/tools/boney/authy-login-fixture.mjs" "$native_organization" "$redirect_uri" "$environment_file" >/dev/null 2>&1 &
+  WORKSLIP_AUTHY_LOGIN_PID=$!
+  for _ in $(seq 1 60); do
+    [[ -f "$environment_file" ]] && break
+    kill -0 "$WORKSLIP_AUTHY_LOGIN_PID" >/dev/null 2>&1 || { echo 'Synthetic Authy login did not start.' >&2; return 1; }
+    sleep 0.1
+  done
+  [[ -f "$environment_file" ]] || { echo 'Synthetic Authy login did not become ready.' >&2; return 1; }
+  # Generated only by the checked-in fixture: synthetic ids and a loopback URL.
+  source "$environment_file"
+}
+
+stop_workslip_authy_login_fixture() {
+  if [[ -n "${WORKSLIP_AUTHY_LOGIN_PID:-}" ]]; then
+    kill "$WORKSLIP_AUTHY_LOGIN_PID" >/dev/null 2>&1 || true
+    wait "$WORKSLIP_AUTHY_LOGIN_PID" >/dev/null 2>&1 || true
+    WORKSLIP_AUTHY_LOGIN_PID=''
+  fi
+  if [[ -n "${WORKSLIP_AUTHY_LOGIN_DIRECTORY:-}" ]]; then
+    rm -rf -- "$WORKSLIP_AUTHY_LOGIN_DIRECTORY"
+    WORKSLIP_AUTHY_LOGIN_DIRECTORY=''
+  fi
+  unset AuthyLogin__ClientId AuthyLogin__RedirectUri AuthyLogin__Authority \
+    AuthyLogin__Organizations__0__AuthyOrganizationId AuthyLogin__Organizations__0__WorkslipOrganizationId \
+    WORKSLIP_AUTHY_LOGIN_UX WORKSLIP_AUTHY_LOGIN_SUBJECT
+}
