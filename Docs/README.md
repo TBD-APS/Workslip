@@ -83,3 +83,4 @@ The checker validates all Markdown under `Docs/` as an explicitly maintained sur
 The checker is intentionally dependency-free and still cannot prove semantic correctness. Reviewers must verify technical claims against current code/config/tests and operational claims against the current workflow/infrastructure definition.
 
 - [Authy customer features](operations/authy-customer-features.md) — installed Power BI capability, native authorization, original SDKs and qualification.
+- [Authy login](operations/authy-login.md) — "Log ind med Authy": configuration keys, live values, refusals, revocation and session lifetime.

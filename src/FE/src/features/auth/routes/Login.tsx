@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import { FullscreenSystemState } from '../../../components/common/FullscreenSystemState';
 import { useAuth } from '../../../providers/useAuth';
 import {
@@ -20,6 +20,7 @@ import {
   sanitizeReturnTo,
   startEntraLogin,
 } from '../api/entraLogin';
+import { isAuthyConfigured, startAuthyLogin, useAuthyLoginConfiguration } from '../api/authyLogin';
 
 const OneTimeCodeLogin = lazy(() =>
   import('../components/OneTimeCodeLogin').then((module) => ({ default: module.OneTimeCodeLogin })),
@@ -68,6 +69,8 @@ export const Login = () => {
     () => !historyInterruptedLogin && new URLSearchParams(window.location.search).get('reauth') === '1',
   );
   const reauthStartedRef = useRef(false);
+  const authyConfiguration = useAuthyLoginConfiguration(!demoLoginEnabled);
+  const showAuthyLogin = !demoLoginEnabled && isAuthyConfigured(authyConfiguration.data);
 
   const recoverToLogin = useCallback((message: string) => {
     clearReauthInFlight();
@@ -181,6 +184,22 @@ export const Login = () => {
     }
   };
 
+  const handleAuthyLogin = async () => {
+    if (!authyConfiguration.data) return;
+
+    setErrorMsg(null);
+    beginAuthTransition();
+    setIsSubmitting(true);
+    try {
+      const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+      await startAuthyLogin(authyConfiguration.data, returnTo);
+    } catch (err: unknown) {
+      endAuthTransition();
+      setErrorMsg((err as Error)?.message || 'Kunne ikke starte login med Authy.');
+      setIsSubmitting(false);
+    }
+  };
+
   const handleDemoLogin = async () => {
     if (!demoLoginEnabled) return;
 
@@ -218,6 +237,19 @@ export const Login = () => {
       setIsSubmitting(false);
     }
   };
+
+  const authyButton = (
+    <button
+      id="login-authy"
+      type="button"
+      className="btn btn-secondary login-submit-btn"
+      onClick={() => void handleAuthyLogin()}
+      disabled={isSubmitting}
+    >
+      <KeyRound size={18} aria-hidden="true" />
+      <span>Log ind med Authy</span>
+    </button>
+  );
 
   if (isAuthenticated) {
     return <Navigate to={getAuthenticatedHomePath(user?.role)} replace />;
@@ -334,6 +366,8 @@ export const Login = () => {
                   <span>{isSubmitting ? 'Sender til Microsoft...' : 'Log ind med Microsoft passkey'}</span>
                 </button>
 
+                {showAuthyLogin && authyButton}
+
                 <button
                   id="login-otc"
                   type="button"
@@ -343,6 +377,10 @@ export const Login = () => {
                   Mistet dit login? Modtag engangskode
                 </button>
               </div>
+            )}
+
+            {showAuthyLogin && !showMicrosoftLogin && (
+              <div className="login-email-step">{authyButton}</div>
             )}
 
             {devLoginEnabled && (

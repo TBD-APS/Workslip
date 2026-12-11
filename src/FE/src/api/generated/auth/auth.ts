@@ -25,6 +25,11 @@ import type {
 
 import type {
   AuthTokenResponse,
+  AuthyClientConfiguration,
+  AuthyCodeExchangeRequest,
+  AuthyCodeExchangeResponse,
+  AuthyLoginProblem,
+  AuthyLoginRequest,
   EntraEnrollRequest,
   InviteUsersRequest,
   InviteUsersResponse,
@@ -429,6 +434,208 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getPostApiAuthEntraLoginMutationOptions(options), queryClient);
+    }
+    export const getApiAuthAuthyConfig = (
+
+ options?: SecondParameter<typeof customAxiosInstance>,signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<AuthyClientConfiguration>(
+      {url: `/api/auth/authy/config`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetApiAuthAuthyConfigQueryKey = () => {
+    return [
+    `/api/auth/authy/config`
+    ] as const;
+    }
+
+
+export const getGetApiAuthAuthyConfigQueryOptions = <TData = Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError, TData>>, request?: SecondParameter<typeof customAxiosInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiAuthAuthyConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiAuthAuthyConfig>>> = ({ signal }) => getApiAuthAuthyConfig(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiAuthAuthyConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getApiAuthAuthyConfig>>>
+export type GetApiAuthAuthyConfigQueryError = unknown
+
+
+export function useGetApiAuthAuthyConfig<TData = Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiAuthAuthyConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getApiAuthAuthyConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiAuthAuthyConfig<TData = Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiAuthAuthyConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getApiAuthAuthyConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiAuthAuthyConfig<TData = Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError, TData>>, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetApiAuthAuthyConfig<TData = Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthAuthyConfig>>, TError, TData>>, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiAuthAuthyConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const postApiAuthAuthyToken = (
+    authyCodeExchangeRequest: AuthyCodeExchangeRequest,
+ options?: SecondParameter<typeof customAxiosInstance>,signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<AuthyCodeExchangeResponse>(
+      {url: `/api/auth/authy/token`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: authyCodeExchangeRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPostApiAuthAuthyTokenMutationOptions = <TError = AuthyLoginProblem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAuthAuthyToken>>, TError,{data: AuthyCodeExchangeRequest}, TContext>, request?: SecondParameter<typeof customAxiosInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiAuthAuthyToken>>, TError,{data: AuthyCodeExchangeRequest}, TContext> => {
+
+const mutationKey = ['postApiAuthAuthyToken'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiAuthAuthyToken>>, {data: AuthyCodeExchangeRequest}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postApiAuthAuthyToken(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiAuthAuthyTokenMutationResult = NonNullable<Awaited<ReturnType<typeof postApiAuthAuthyToken>>>
+    export type PostApiAuthAuthyTokenMutationBody = AuthyCodeExchangeRequest
+    export type PostApiAuthAuthyTokenMutationError = AuthyLoginProblem
+
+    export const usePostApiAuthAuthyToken = <TError = AuthyLoginProblem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAuthAuthyToken>>, TError,{data: AuthyCodeExchangeRequest}, TContext>, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiAuthAuthyToken>>,
+        TError,
+        {data: AuthyCodeExchangeRequest},
+        TContext
+      > => {
+      return useMutation(getPostApiAuthAuthyTokenMutationOptions(options), queryClient);
+    }
+    export const postApiAuthAuthyLogin = (
+    authyLoginRequest: AuthyLoginRequest,
+ options?: SecondParameter<typeof customAxiosInstance>,signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<AuthTokenResponse>(
+      {url: `/api/auth/authy-login`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: authyLoginRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPostApiAuthAuthyLoginMutationOptions = <TError = AuthyLoginProblem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAuthAuthyLogin>>, TError,{data: AuthyLoginRequest}, TContext>, request?: SecondParameter<typeof customAxiosInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiAuthAuthyLogin>>, TError,{data: AuthyLoginRequest}, TContext> => {
+
+const mutationKey = ['postApiAuthAuthyLogin'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiAuthAuthyLogin>>, {data: AuthyLoginRequest}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postApiAuthAuthyLogin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiAuthAuthyLoginMutationResult = NonNullable<Awaited<ReturnType<typeof postApiAuthAuthyLogin>>>
+    export type PostApiAuthAuthyLoginMutationBody = AuthyLoginRequest
+    export type PostApiAuthAuthyLoginMutationError = AuthyLoginProblem
+
+    export const usePostApiAuthAuthyLogin = <TError = AuthyLoginProblem,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAuthAuthyLogin>>, TError,{data: AuthyLoginRequest}, TContext>, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiAuthAuthyLogin>>,
+        TError,
+        {data: AuthyLoginRequest},
+        TContext
+      > => {
+      return useMutation(getPostApiAuthAuthyLoginMutationOptions(options), queryClient);
     }
     export const postApiAuthRefresh = (
 

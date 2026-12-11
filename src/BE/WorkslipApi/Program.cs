@@ -53,6 +53,7 @@ try
     {
         builder.ConfigureAuthentication();
         builder.ConfigureProductMemberships();
+        builder.ConfigureAuthyLogin();
     });
 
     RunStartupPhase(5, "Configure logging and telemetry", () =>

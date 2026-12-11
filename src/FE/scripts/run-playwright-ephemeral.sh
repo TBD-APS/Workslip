@@ -27,6 +27,7 @@ cleanup() {
   fi
   docker rm --force "${SQL_CONTAINER}" >/dev/null 2>&1 || true
   stop_workslip_customer_fixture
+  stop_workslip_authy_login_fixture
 }
 trap cleanup EXIT
 
@@ -68,6 +69,45 @@ run_scenario() {
     echo "ERROR: Playwright scenario '${label}' failed with exit code ${status}." >&2
     return "${status}"
   fi
+}
+
+restart_development_api() {
+  local label="$1"
+  kill "${BACKEND_PID}" >/dev/null 2>&1 || true
+  wait "${BACKEND_PID}" >/dev/null 2>&1 || true
+  BACKEND_PID=""
+  nohup dotnet run \
+    --project "${API_PROJECT}" \
+    --no-launch-profile \
+    --no-restore \
+    >>"${BACKEND_LOG}" 2>&1 &
+  BACKEND_PID=$!
+  for attempt in $(seq 1 120); do
+    if curl --fail --silent "${API_URL}/health" >/dev/null; then
+      return 0
+    fi
+    if ! kill -0 "${BACKEND_PID}" >/dev/null 2>&1; then
+      cat "${BACKEND_LOG}" >&2 || true
+      echo "ERROR: Workslip API exited before ${label} became healthy." >&2
+      return 78
+    fi
+    sleep 1
+  done
+  cat "${BACKEND_LOG}" >&2 || true
+  echo "ERROR: Workslip API did not become healthy with ${label}." >&2
+  return 79
+}
+
+# Runs one statement against the disposable SQL Server. The password travels in
+# the container's environment, never on a command line.
+run_disposable_sql() {
+  local database="$1"
+  local statement="$2"
+  docker exec --env "SQLCMDPASSWORD=${sql_password}" "${SQL_CONTAINER}" bash -c '
+    if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then
+      exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d "$1" -Q "$2"
+    fi
+    exec /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -b -d "$1" -Q "$2"' _ "${database}" "${statement}"
 }
 
 echo "[playwright] validating suite stability policy before expensive runtime setup"
@@ -229,6 +269,23 @@ run_scenario 'global copyability evidence' scripts/playwright-copyability-lifecy
 run_scenario 'shared state semantics evidence' scripts/playwright-shared-state-semantics.mjs
 run_scenario 'SuperAdmin statistics responsive evidence' scripts/playwright-superadmin-statistics.mjs
 run_scenario 'Admin Lederanalyse + Timer Power BI evidence' scripts/playwright-power-bi-leader-analysis.mjs
+
+echo "Restarting Development API with the synthetic Authy login provider."
+authy_login_token=$(curl --fail --silent --show-error --request POST --header 'Content-Type: application/json' \
+  --data "{\"email\":\"${WORKSLIP_PLAYWRIGHT_USER_EMAIL}\"}" "${API_URL}/api/dev/token" |
+  node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{const a=JSON.parse(s);if(!a.token)process.exit(1);process.stdout.write(a.token);});')
+authy_login_organization=$(curl --fail --silent --show-error --header "Authorization: Bearer ${authy_login_token}" "${API_URL}/api/auth/me" |
+  node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{const a=JSON.parse(s);if(!/^[a-f0-9-]{36}$/.test(a.organizationId??""))process.exit(1);process.stdout.write(a.organizationId);});')
+unset authy_login_token
+start_workslip_authy_login_fixture "${authy_login_organization}" "${APP_URL}/auth/callback"
+# The person Authy signs in is the seeded member, linked by a synthetic Entra
+# object id; the runner has no Microsoft Graph, so no person is created here.
+run_disposable_sql WorkslipPlaywright \
+  "SET NOCOUNT ON; UPDATE dbo.Users SET EntraId = '${WORKSLIP_AUTHY_LOGIN_SUBJECT}' WHERE Email = '${WORKSLIP_PLAYWRIGHT_USER_EMAIL}'; IF @@ROWCOUNT <> 1 THROW 50001, 'Synthetic Authy person was not linked.', 1;" \
+  >/dev/null
+restart_development_api 'the synthetic Authy login provider'
+run_scenario 'Authy login journey evidence' scripts/playwright-authy-login.mjs
+stop_workslip_authy_login_fixture
 
 echo "Restarting Development API with the isolated JH EL/KØL seed profile."
 kill "${BACKEND_PID}" >/dev/null 2>&1 || true
