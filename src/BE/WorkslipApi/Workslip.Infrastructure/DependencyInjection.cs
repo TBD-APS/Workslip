@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Workslip.Application;
 using Workslip.Application.Auth;
+using Workslip.Application.Auth.Authy;
 using Workslip.Application.Auditing;
 using Workslip.Application.Common;
 using Workslip.Application.Conversations;
@@ -80,6 +81,7 @@ public static class DependencyInjection
                 warnings.Throw(RelationalEventId.MultipleCollectionIncludeWarning));
         });
 
+        services.AddScoped<IAuthyUserStore, EfAuthyUserStore>();
         services.AddScoped<IAssignmentRepository, EfAssignmentRepository>();
         services.AddScoped<IJobAssignmentScopeRepository, EfJobAssignmentScopeRepository>();
         services.AddScoped<IJobAuditorScopeRepository, EfJobAuditorScopeRepository>();

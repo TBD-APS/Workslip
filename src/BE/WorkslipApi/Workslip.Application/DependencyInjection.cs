@@ -2,6 +2,7 @@ using System.Reflection;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Workslip.Application.Auth;
+using Workslip.Application.Auth.Authy;
 using Workslip.Application.Auditing;
 using Workslip.Application.Conversations;
 using Workslip.Application.Worksheets;
@@ -46,6 +47,8 @@ public static IServiceCollection AddWorkslipApplication(this IServiceCollection 
     services.AddScoped<ISuperadminEntraService>(serviceProvider =>
         serviceProvider.GetRequiredService<UserEntraService>());
     services.AddScoped<IAuthService, AuthService>();
+    services.AddScoped<IAuthyLoginService, AuthyLoginService>();
+    services.AddScoped<IEntraProfileReader, EntraProfileReader>();
     services.AddSingleton(new RefreshSessionPolicy(
         AbsoluteLifetime: TimeSpan.FromDays(90),
         IdleLifetime: TimeSpan.FromDays(14),
