@@ -36,6 +36,11 @@ updates:
   # those PRs the prefix; `open-pull-requests-limit: 0` keeps version updates off, so they add no
   # weekly PRs. One entry per directory, because a security PR takes the entry whose directory
   # matches the manifest that has the alert.
+  #
+  # No NuGet entry: any nuget entry here starts GitHub's "Automatic Dependency Submission (NuGet)"
+  # on every push. It restores every .csproj in the repository and fails on
+  # .github/boney-feature-flags/FeatureFlagsSmoke.csproj, which needs the private reviewed-boney
+  # feed. tools/git/check-dependabot-config.test.py refuses a nuget entry for that reason.
   - package-ecosystem: npm
     directory: /src
     open-pull-requests-limit: 0
@@ -68,86 +73,6 @@ updates:
 
   - package-ecosystem: npm
     directory: /tools/linear-stale-bot
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: "[Chore] "
-
-  - package-ecosystem: nuget
-    directory: /src/BE/WorkslipApi
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: "[Chore] "
-
-  - package-ecosystem: nuget
-    directory: /src/BE/WorkslipApi/Workslip.Application
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: "[Chore] "
-
-  - package-ecosystem: nuget
-    directory: /src/BE/WorkslipApi/Workslip.Domain
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: "[Chore] "
-
-  - package-ecosystem: nuget
-    directory: /src/BE/WorkslipApi/Workslip.Infrastructure
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: "[Chore] "
-
-  - package-ecosystem: nuget
-    directory: /src/BE/WorkslipApi/Workslip.Tests
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: "[Chore] "
-
-  - package-ecosystem: nuget
-    directory: /tools/release/boney
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: "[Chore] "
-
-  - package-ecosystem: nuget
-    directory: /tools/visual-qa
-    open-pull-requests-limit: 0
-    schedule:
-      interval: weekly
-    labels:
-      - dependencies
-    commit-message:
-      prefix: "[Chore] "
-
-  - package-ecosystem: nuget
-    directory: /.github/boney-feature-flags
     open-pull-requests-limit: 0
     schedule:
       interval: weekly

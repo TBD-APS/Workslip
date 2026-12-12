@@ -25,7 +25,7 @@ TITLE_CHECK = ROOT / "tools" / "git" / "check-pr-title.sh"
 # Subjects Dependabot generates: a single bump and a grouped one.
 SUBJECTS = (
     "Bump some-package from 1.0.0 to 1.0.1",
-    "Bump the nuget group across 2 directories with 3 updates",
+    "Bump the npm_and_yarn group across 2 directories with 3 updates",
 )
 
 failures = []
@@ -99,10 +99,9 @@ def manifest_directories():
         name = pathlib.PurePosixPath(path).name
         parent = pathlib.PurePosixPath(path).parent
         directory = "/" if str(parent) == "." else f"/{parent}"
+        # .csproj directories are left out on purpose: see the NuGet check below.
         if name == "package.json":
             wanted.add(("npm", directory))
-        elif name.endswith(".csproj"):
-            wanted.add(("nuget", directory))
         elif name == "Gemfile":
             wanted.add(("bundler", directory))
         elif path.startswith(".github/workflows/"):
@@ -142,6 +141,17 @@ check(
     "every entry names one directory",
     not multi,
     "use one entry per directory, so a security PR finds its prefix: " + ", ".join(multi),
+)
+
+# A nuget entry starts GitHub's "Automatic Dependency Submission (NuGet)" on every push. It restores
+# every .csproj in the repository and fails on .github/boney-feature-flags/FeatureFlagsSmoke.csproj,
+# which needs the private reviewed-boney feed, so each push gets a red check (seen on #1129). Lift
+# this only together with a restore that succeeds there.
+nuget = [e["directory"] for e in entries if e["ecosystem"] == "nuget"]
+check(
+    "no nuget entry (it starts a dependency submission that cannot restore the Boney smoke project)",
+    not nuget,
+    "remove: " + ", ".join(str(d) for d in nuget),
 )
 
 listed, wanted = manifest_directories()
