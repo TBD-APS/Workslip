@@ -39,36 +39,61 @@ def check(name, ok, detail=""):
             print("     " + detail.replace("\n", "\n     "))
 
 
+def strip_comment(raw):
+    # A "#" starts a comment only outside quotes and at the start or after whitespace, as in YAML,
+    # so a quoted prefix such as "[Chore #1] " keeps its "#".
+    quote = None
+    for index, char in enumerate(raw):
+        if quote:
+            if char == quote:
+                quote = None
+        elif char in "\"'":
+            quote = char
+        elif char == "#" and (index == 0 or raw[index - 1].isspace()):
+            return raw[:index].rstrip()
+    return raw.rstrip()
+
+
+def unquote(value):
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
 def parse(text):
     entries, current, in_updates = [], None, False
     for raw in text.splitlines():
-        line = raw.split("#", 1)[0].rstrip()
+        line = strip_comment(raw)
         if not line.strip():
             continue
         if re.match(r"^updates:\s*$", line):
             in_updates = True
             continue
+        # Any other top-level key ends the updates list, so its lines never land in the last entry.
+        if re.match(r"^\S", line):
+            in_updates, current = False, None
+            continue
         if not in_updates:
             continue
         match = re.match(r"^  - package-ecosystem:\s*(\S+)\s*$", line)
         if match:
-            current = {"ecosystem": match.group(1), "directory": None, "prefix": None}
+            current = {"ecosystem": unquote(match.group(1)), "directory": None, "prefix": None}
             entries.append(current)
             continue
         if current is None:
             continue
         match = re.match(r"^    directory:\s*(\S+)\s*$", line)
         if match:
-            current["directory"] = match.group(1)
+            current["directory"] = unquote(match.group(1))
             continue
         if re.match(r"^    directories:", line):
             current["directory"] = "<directories>"
             continue
         # Take a quoted prefix verbatim: its trailing space is the point of the fix. An unquoted
         # value loses trailing whitespace in YAML, so strip it the same way.
-        match = re.match(r'^      prefix:\s*"(.*)"\s*$', line)
+        match = re.match(r'^      prefix:\s*(["\'])(.*)\1\s*$', line)
         if match:
-            current["prefix"] = match.group(1)
+            current["prefix"] = match.group(2)
             continue
         match = re.match(r"^      prefix:\s*(.*?)\s*$", line)
         if match:
@@ -111,6 +136,28 @@ def manifest_directories():
 
 entries = parse(CONFIG.read_text())
 check("dependabot.yml parses into update entries", bool(entries), f"no entries found in {CONFIG}")
+
+# The indentation parser is checked on the YAML shapes it must not misread.
+sample = parse(
+    "updates:\n"
+    "  - package-ecosystem: \"npm\"\n"
+    "    directory: \"/src\"  # quoted\n"
+    "    commit-message:\n"
+    "      prefix: \"[Chore #1] \"\n"
+    "  - package-ecosystem: npm\n"
+    "    directory: '/web'\n"
+    "registries:\n"
+    "    directory: /elsewhere\n"
+)
+check(
+    "the parser unquotes values, keeps a quoted '#' and stops at the next top-level key",
+    sample
+    == [
+        {"ecosystem": "npm", "directory": "/src", "prefix": "[Chore #1] "},
+        {"ecosystem": "npm", "directory": "/web", "prefix": None},
+    ],
+    repr(sample),
+)
 
 # The model of GitHub's colon rule is asserted on its own, so a mistake in it fails loudly instead
 # of agreeing with whatever the config says.

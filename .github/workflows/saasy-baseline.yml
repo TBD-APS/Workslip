@@ -28,7 +28,7 @@ jobs:
       - name: Self-test title convention
         shell: bash
         run: bash tools/git/check-pr-title.test.sh
-      - name: Dependabot titles pass the title convention
+      - name: Dependabot config gives every update PR a title the title check accepts
         shell: bash
         run: python3 tools/git/check-dependabot-config.test.py
       - name: Validate PR title and body
