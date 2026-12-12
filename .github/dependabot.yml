@@ -1,3 +1,16 @@
+# Dependabot configuration.
+#
+# Every entry carries `commit-message: prefix: "[Chore] "`. Dependabot's own title is
+# "Bump X from Y to Z" (or a copied commit style such as "build(deps): bump ..."), which the
+# SAAS'y baseline check tools/git/check-pr-title.sh refuses. Without the prefix every update PR
+# opened red on "PR title convention" (#1125, #1126) and had to be renamed by hand.
+#
+# The trailing space inside the quotes is load-bearing: GitHub inserts ": " after a prefix that
+# ends in "]", and "[Chore]: Bump ..." fails the same check.
+#
+# tools/git/check-dependabot-config.test.py asserts this, and that every manifest directory has an
+# entry. The SAAS'y baseline workflow runs it on every pull request.
+
 version: 2
 updates:
   - package-ecosystem: bundler
@@ -6,9 +19,139 @@ updates:
       interval: weekly
     labels:
       - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     labels:
       - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  # Security updates only. A security alert in a directory with no entry here still opens a PR,
+  # but with Dependabot's default title, so it would fail the title check. These entries give
+  # those PRs the prefix; `open-pull-requests-limit: 0` keeps version updates off, so they add no
+  # weekly PRs. One entry per directory, because a security PR takes the entry whose directory
+  # matches the manifest that has the alert.
+  - package-ecosystem: npm
+    directory: /src
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: npm
+    directory: /src/FE
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: npm
+    directory: /mcp/workslip-visuals
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: npm
+    directory: /tools/linear-stale-bot
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: nuget
+    directory: /src/BE/WorkslipApi
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: nuget
+    directory: /src/BE/WorkslipApi/Workslip.Application
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: nuget
+    directory: /src/BE/WorkslipApi/Workslip.Domain
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: nuget
+    directory: /src/BE/WorkslipApi/Workslip.Infrastructure
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: nuget
+    directory: /src/BE/WorkslipApi/Workslip.Tests
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: nuget
+    directory: /tools/release/boney
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: nuget
+    directory: /tools/visual-qa
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
+
+  - package-ecosystem: nuget
+    directory: /.github/boney-feature-flags
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "[Chore] "
