@@ -378,6 +378,9 @@ jobs:
           ACR_LOGIN_SERVER: ${{ steps.foundation.outputs.acr_login_server }}
           APP_INSIGHTS_CONNECTION_STRING: ${{ steps.shared.outputs.app_insights_connection_string }}
           CUSTOM_DOMAINS: ${{ steps.domains.outputs.bindings }}
+          # Authy customer-feature reader key (SAS-744). A versionless secret URL,
+          # not key material; the runtime identity can read only this one secret.
+          CUSTOMER_FEATURES_KEY_SECRET_URL: https://motorlivekvks33kz.vault.azure.net/secrets/workslip-customer-features-key
         run: |
           set -Eeuo pipefail
           frontend_image="$ACR_LOGIN_SERVER/workslip-live-app-frontend:$GITHUB_SHA"
@@ -402,6 +405,7 @@ jobs:
               storageAccountName='stmrsoftwarev2live' \
               apiEnvironment='Production' \
               customDomains="$CUSTOM_DOMAINS" \
+              customerFeaturesKeySecretUrl="$CUSTOMER_FEATURES_KEY_SECRET_URL" \
             --only-show-errors \
             --output none
 

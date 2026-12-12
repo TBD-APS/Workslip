@@ -49,6 +49,27 @@ management link is `/apps/{registered-client}/organizations/{authy-organization}
 on that issuer. A native Workslip Admin role does not grant Authy owner rights.
 These registration/activation actions require their own authorized operation.
 
+## Live hosting
+
+The live Container App mounts the reader key as a file. `aca/app.bicep` takes
+`customerFeaturesKeySecretUrl`, a versionless Key Vault secret URL. Container
+Apps resolves it with the runtime identity `id-workslip-live-app` and mounts it
+read-only into the API container at `/run/secrets/workslip-customer-reader.pem`.
+An empty URL mounts nothing. The live deploy passes the secret
+`workslip-customer-features-key` in Key Vault `motorlivekvks33kz`; the runtime
+identity holds Key Vault Secrets User on that one secret only. The URL is not
+key material, and the key never reaches the template, an env var or logs.
+
+The mapping itself is in App Configuration `appcs-mrsoftwarev2-live` under
+`CustomerFeatures:*` with no label. It holds identifiers only, and
+`PrivateKeyFile` is the mounted path above. App Configuration loads at startup,
+so a changed key takes effect on the next revision or restart.
+
+To rotate the key, generate a new P-256 key pair locally, set it as a new
+version of the secret, replace the public key with **Skift nøgle** on the
+Authy connection, then restart the revision. Reads answer
+`customer_features_unavailable` between the two changes.
+
 ## Runtime behavior
 
 `GET /api/customer-features` is Admin-only and accepts no tenant selector.

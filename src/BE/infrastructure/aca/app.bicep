@@ -33,6 +33,9 @@ param apiEnvironment string = 'Production'
 @description('Custom domain bindings that already exist on the Container App ingress, as returned by `az containerapp hostname list` (name, certificateId, bindingType). The deploy workflow resolves them from the live app before every release; an ARM deployment that omits customDomains removes the production hostname binding, which is exactly the outage that motivates this parameter. Empty until aca-live-cutover.yml bind has run.')
 param customDomains array = []
 
+@description('Versionless Key Vault secret URL of the EC P-256 private key Workslip uses to read Authy customer features (docs: Docs/operations/authy-customer-features.md). Empty mounts nothing. The runtime identity resolves it; the API reads it as the file /run/secrets/workslip-customer-reader.pem. A URL only, never key material.')
+param customerFeaturesKeySecretUrl string = ''
+
 var appName = 'ca-${namePrefix}'
 var tags = {
   environment: 'live'
@@ -69,6 +72,10 @@ resource allowAzureRuntime 'Microsoft.Sql/servers/firewallRules@2023-08-01-previ
   }
 }
 
+// Container Apps resolves the key with the runtime identity and mounts it read-only
+// into the API container. The key never appears in the template, an env var or logs.
+var customerFeaturesKey = !empty(customerFeaturesKeySecretUrl)
+
 var sqlConnectionString = 'Server=tcp:${sqlServerFqdn},1433;Initial Catalog=${sqlDatabaseName};Authentication=Active Directory Managed Identity;User Id=${runtimeIdentity.properties.clientId};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;'
 
 resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
@@ -100,6 +107,13 @@ resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
           identity: runtimeIdentity.id
         }
       ]
+      secrets: customerFeaturesKey ? [
+        {
+          name: 'customer-features-key'
+          keyVaultUrl: customerFeaturesKeySecretUrl
+          identity: runtimeIdentity.id
+        }
+      ] : []
     }
     template: {
       containers: [
@@ -160,6 +174,12 @@ resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
               value: storageAccountName
             }
           ]
+          volumeMounts: customerFeaturesKey ? [
+            {
+              volumeName: 'customer-features'
+              mountPath: '/run/secrets'
+            }
+          ] : []
           resources: {
             cpu: json('0.5')
             memory: '1Gi'
@@ -178,6 +198,18 @@ resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
           ]
         }
       ]
+      volumes: customerFeaturesKey ? [
+        {
+          name: 'customer-features'
+          storageType: 'Secret'
+          secrets: [
+            {
+              secretRef: 'customer-features-key'
+              path: 'workslip-customer-reader.pem'
+            }
+          ]
+        }
+      ] : []
       scale: {
         // Keep one replica warm. This app serves the customer-facing production
         // domain, and both containers share a replica: scaling to zero means the
