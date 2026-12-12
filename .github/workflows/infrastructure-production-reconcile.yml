@@ -168,7 +168,7 @@ jobs:
           fi
 
       - name: Checkout exact selected main revision
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -292,7 +292,7 @@ jobs:
       CUSTOM_EMAIL_DOMAIN_ENABLED: ${{ vars.ACS_CUSTOM_DOMAIN_ENABLED || 'false' }}
     steps:
       - name: Checkout exact validated main revision
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false

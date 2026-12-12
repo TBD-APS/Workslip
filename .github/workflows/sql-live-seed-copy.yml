@@ -54,7 +54,7 @@ jobs:
       execute: ${{ steps.intent.outputs.execute }}
     steps:
       - name: Checkout exact revision
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -246,7 +246,7 @@ jobs:
       SOURCE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID || secrets.AZURE_SUBSCRIPTION_ID }}
     steps:
       - name: Checkout exact validated revision
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
