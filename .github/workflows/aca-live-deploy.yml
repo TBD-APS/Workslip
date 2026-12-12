@@ -39,7 +39,7 @@ jobs:
           fi
 
       - name: Checkout exact selected revision
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2

@@ -74,7 +74,7 @@ jobs:
           esac
 
       - name: Checkout exact selected main revision
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
