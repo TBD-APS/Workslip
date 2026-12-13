@@ -10,6 +10,7 @@ using SkiaSharp;
 using Workslip.Api.Endpoints;
 using Workslip.Application.Auth;
 using Workslip.Application.Inventory;
+using Workslip.Application.ModuleAccess;
 using Xunit;
 
 namespace Workslip.Tests.Inventory;
@@ -188,6 +189,7 @@ public sealed class InventoryServiceTests
         builder.Services.AddAuthorizationBuilder()
             .AddPolicy(AuthPolicies.RequireUser, policy => policy.RequireAssertion(_ => true));
         builder.Services.AddSingleton(service);
+        builder.Services.AddSingleton<IWorkslipModuleAccess, AllModulesEnabled>();
         await using var app = builder.Build();
         app.MapInventoryEndpoints();
         await app.StartAsync();
@@ -198,6 +200,15 @@ public sealed class InventoryServiceTests
         file.Headers.ContentType = new MediaTypeHeaderValue(mediaType);
         form.Add(file, "file", "frame");
         return await client.PostAsync("/api/inventory/scan-image", form);
+    }
+
+    private sealed class AllModulesEnabled : IWorkslipModuleAccess
+    {
+        public ValueTask<ModuleAccessDecision> EvaluateAsync(WorkslipModuleKey module, CancellationToken cancellationToken = default)
+            => ValueTask.FromResult(ModuleAccessDecision.Enabled(module));
+
+        public ValueTask<IReadOnlyCollection<WorkslipModuleKey>> GetEnabledModulesAsync(CancellationToken cancellationToken = default)
+            => ValueTask.FromResult<IReadOnlyCollection<WorkslipModuleKey>>([]);
     }
 
     private sealed class TestUser(Guid userId, Guid organizationId) : ICurrentUserContext
