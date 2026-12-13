@@ -3,6 +3,7 @@ using Workslip.Api.Helpers;
 using Workslip.Api.Services;
 using Workslip.Application.Auth;
 using Workslip.Application.Documents;
+using Workslip.Application.ModuleAccess;
 
 namespace Workslip.Api.Endpoints;
 
@@ -12,7 +13,7 @@ public static class DocumentEndpoints
 
     public static IEndpointRouteBuilder MapDocumentEndpoints(this IEndpointRouteBuilder app)
     {
-        var readGroup = app.MapReadGroup("/api/docs", "docs");
+        var readGroup = app.MapReadGroup("/api/docs", "docs").RequireModule(WorkslipModuleKey.ComplianceEvidence);
 
         readGroup.MapGet("/", async (HttpContext httpContext, int? limit, int? offset, string? search, IDocumentService service, CancellationToken cancellationToken) =>
         {
@@ -55,7 +56,7 @@ public static class DocumentEndpoints
                 enableRangeProcessing: false);
         });
 
-        var adminGroup = app.MapAdminGroup("/api/docs", "docs");
+        var adminGroup = app.MapAdminGroup("/api/docs", "docs").RequireModule(WorkslipModuleKey.ComplianceEvidence);
 
         adminGroup.MapPost("/", async (
             CreateDocumentRequest request,

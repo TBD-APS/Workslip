@@ -10,6 +10,7 @@ import { JobStatus, type JobListItemViewModel } from '../../../api/generated/mod
 import { ErrorState } from '../../../components/ErrorState';
 import { apiClient } from '../../../lib/axios';
 import { formatDateTimeShort } from '../../../lib/formatDate';
+import { FeatureGate, useModuleAccess } from '../../../providers/moduleAccess';
 import { ROLES } from '../../../providers/permissions/roles';
 import { useHasRole } from '../../../providers/permissions/usePermissions';
 import { listDocuments } from '../../docs/docsApi';
@@ -40,6 +41,8 @@ const getJobPath = (job: JobListItemViewModel) =>
 export const Overview = () => {
   const navigate = useNavigate();
   const isAdmin = useHasRole(ROLES.Admin);
+  const modules = useModuleAccess();
+  const documentsOn = isAdmin && !modules.isLoading && modules.isModuleEnabled('compliance-evidence');
 
   const overviewQuery = useQuery({
     queryKey: ['/api/jobs/overview'],
@@ -59,7 +62,7 @@ export const Overview = () => {
   const documentsQuery = useQuery({
     queryKey: ['overview', 'recent-documents'],
     queryFn: () => listDocuments({ limit: 5, offset: 0 }),
-    enabled: isAdmin,
+    enabled: documentsOn,
     refetchInterval: REFRESH_INTERVAL_MS,
     refetchOnWindowFocus: true,
   });
@@ -244,6 +247,7 @@ export const Overview = () => {
               </div>
             </section>
 
+            <FeatureGate module="compliance-evidence">
             <section
               className="overview-list-card"
               aria-labelledby="recent-documents-heading"
@@ -288,6 +292,7 @@ export const Overview = () => {
                 )}
               </div>
             </section>
+            </FeatureGate>
           </div>
         </>
       ) : (

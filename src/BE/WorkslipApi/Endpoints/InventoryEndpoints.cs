@@ -4,6 +4,7 @@ using SkiaSharp;
 using Workslip.Api.Configuration;
 using Workslip.Api.Helpers;
 using Workslip.Application.Inventory;
+using Workslip.Application.ModuleAccess;
 using ZXing;
 using ZXing.Common;
 
@@ -23,8 +24,8 @@ public static class InventoryEndpoints
 
     public static IEndpointRouteBuilder MapInventoryEndpoints(this IEndpointRouteBuilder app)
     {
-        var user = app.MapUserGroup("/api/inventory", "inventory");
-        var admin = app.MapAdminGroup("/api/inventory", "inventory");
+        var user = app.MapUserGroup("/api/inventory", "inventory").RequireModule(WorkslipModuleKey.Inventory);
+        var admin = app.MapAdminGroup("/api/inventory", "inventory").RequireModule(WorkslipModuleKey.Inventory);
 
         user.MapGet("/locations", async (
             IInventoryService service,

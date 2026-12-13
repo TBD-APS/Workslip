@@ -31,6 +31,12 @@ public readonly record struct WorkslipModuleKey(string Value)
     /// <summary>Read-only overview, Power BI/CSV/PDF projections from enabled source modules.</summary>
     public static readonly WorkslipModuleKey InsightsExports = new("insights-exports");
 
+    /// <summary>Stock, locations and QR movements. Stays off until a shop setup quote is done.</summary>
+    public static readonly WorkslipModuleKey Inventory = new("inventory");
+
+    /// <summary>Bookkeeping connection. Stays off until a shop setup quote is done.</summary>
+    public static readonly WorkslipModuleKey Automations = new("automations");
+
     /// <summary>All known product module keys.</summary>
     public static readonly IReadOnlyList<WorkslipModuleKey> All = new[]
     {
@@ -40,6 +46,8 @@ public readonly record struct WorkslipModuleKey(string Value)
         ComplianceEvidence,
         FieldCollaboration,
         InsightsExports,
+        Inventory,
+        Automations,
     };
 
     /// <summary>Modules that must never be disabled — the non-negotiable Foundation controls.</summary>

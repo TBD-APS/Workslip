@@ -18,6 +18,8 @@ export const MODULE_KEYS = [
   'compliance-evidence',
   'field-collaboration',
   'insights-exports',
+  'inventory',
+  'automations',
 ] as const;
 
 export type ModuleKey = (typeof MODULE_KEYS)[number];

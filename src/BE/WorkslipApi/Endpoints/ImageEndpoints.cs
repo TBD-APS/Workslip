@@ -2,6 +2,7 @@ using ResultStatus = Ardalis.Result.ResultStatus;
 using Microsoft.AspNetCore.Mvc;
 using Workslip.Api.Helpers;
 using Workslip.Application.Images;
+using Workslip.Application.ModuleAccess;
 
 namespace Workslip.Api.Endpoints;
 
@@ -13,7 +14,8 @@ public static class ImageEndpoints
     {
         var jobReadGroup = app.MapGroup("/api/jobs")
             .WithTags("images")
-            .RequireAuthorization(AuthPolicies.RequireReadAccess);
+            .RequireAuthorization(AuthPolicies.RequireReadAccess)
+            .RequireModule(WorkslipModuleKey.FieldCollaboration);
 
         jobReadGroup.MapGet("/{jobId:guid}/images", async (
             Guid jobId,
@@ -63,7 +65,8 @@ public static class ImageEndpoints
 
         var jobWriteGroup = app.MapGroup("/api/jobs")
             .WithTags("images")
-            .RequireAuthorization(AuthPolicies.RequireUser);
+            .RequireAuthorization(AuthPolicies.RequireUser)
+            .RequireModule(WorkslipModuleKey.FieldCollaboration);
 
         jobWriteGroup.MapPost("/{jobId:guid}/images", async (
             Guid jobId,

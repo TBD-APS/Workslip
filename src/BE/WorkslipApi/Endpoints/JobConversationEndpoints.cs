@@ -2,6 +2,7 @@ using Workslip.Api.Helpers;
 using Workslip.Api.Services;
 using Workslip.Application.Auth;
 using Workslip.Application.Conversations;
+using Workslip.Application.ModuleAccess;
 
 namespace Workslip.Api.Endpoints;
 
@@ -9,7 +10,7 @@ public static class JobConversationEndpoints
 {
     public static IEndpointRouteBuilder MapJobConversationEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapUserGroup("/api/jobs", "job-conversations");
+        var group = app.MapUserGroup("/api/jobs", "job-conversations").RequireModule(WorkslipModuleKey.FieldCollaboration);
 
         group.MapGet("/{jobId:guid}/conversation", async (
             Guid jobId,

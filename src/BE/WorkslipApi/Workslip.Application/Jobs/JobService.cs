@@ -7,6 +7,7 @@ using FluentValidation.Results;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Logging;
 using Workslip.Application.Auth;
+using Workslip.Application.ModuleAccess;
 using Workslip.Application.Worksheets;
 using Workslip.Application.Notifications;
 using Workslip.Domain;
@@ -29,7 +30,8 @@ public sealed class JobService(
     JobValidationService jobValidationService,
     INotificationService notificationService,
     JobDeletionNotificationService jobDeletionNotificationService,
-    JobLifecycleService? jobLifecycleService = null) : IJobService
+    JobLifecycleService? jobLifecycleService = null,
+    IWorkslipModuleAccess? moduleAccess = null) : IJobService
 {
     private readonly JobLifecycleService _jobLifecycleService = jobLifecycleService ?? new JobLifecycleService(
         _jobRepository,
@@ -42,7 +44,8 @@ public sealed class JobService(
         currentUser,
         logger,
         jobValidationService,
-        notificationService);
+        notificationService,
+        moduleAccess);
 
     private static readonly HybridCacheEntryOptions JobReportCacheOptions = new()
     {
@@ -600,6 +603,12 @@ public sealed class JobService(
         if (installationTypes is null || installationTypes.Count == 0)
         {
             return [];
+        }
+
+        if (moduleAccess is not null
+            && !(await moduleAccess.EvaluateAsync(WorkslipModuleKey.ComplianceEvidence, cancellationToken)).IsEnabled)
+        {
+            return [new ValidationError { Identifier = nameof(JobReportResponse.InstallationTypes), ErrorMessage = "KLS er slået fra for arbejdsområdet." }];
         }
 
         var referenceData = await referenceDataRepository.GetAsync(organizationId, cancellationToken);

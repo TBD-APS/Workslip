@@ -1,6 +1,7 @@
 using Workslip.Api.Helpers;
 using Workslip.Api.ViewModels;
 using Workslip.Application.Auth;
+using Workslip.Application.ModuleAccess;
 using Workslip.Application.Auth.Authy;
 using Workslip.Application.Invitations;
 using Workslip.Application.Users;
@@ -29,6 +30,15 @@ public static class AuthEndpoints
         .Produces<UserViewModel>()
         .Produces(StatusCodes.Status401Unauthorized)
         .RequireAuthorization(AuthPolicies.RequireReadAccess);
+
+        group.MapGet("/modules", async (IWorkslipModuleAccess access, CancellationToken cancellationToken) =>
+        {
+            var modules = await access.GetEnabledModulesAsync(cancellationToken);
+            return Results.Ok(new
+            {
+                modules = modules.Select(module => module.Value).Distinct(StringComparer.Ordinal).OrderBy(value => value, StringComparer.Ordinal).ToArray(),
+            });
+        }).RequireAuthorization(AuthPolicies.RequireReadAccess);
 
         group.MapPatch("/me", async (UpdateUserRequest request, IAuthService service, HttpContext httpContext, CancellationToken cancellationToken) =>
         {

@@ -13,9 +13,9 @@ namespace Workslip.Application.Jobs
             _logger = logger;
         }
 
-        public Result ValidateSubmitReady(JobReportResponse job, ReferenceDataResponse refData)
+        public Result ValidateSubmitReady(JobReportResponse job, ReferenceDataResponse refData, bool requireInstallations = true)
         {
-            var validationErrors = ValidateReadyForSubmission(job, refData);
+            var validationErrors = ValidateReadyForSubmission(job, refData, requireInstallations);
             if (validationErrors.Count == 0)
                 return Result.Success();
 
@@ -25,7 +25,7 @@ namespace Workslip.Application.Jobs
             return Result.Invalid(validationErrors);
         }
 
-        private static List<ValidationError> ValidateReadyForSubmission(JobReportResponse report, ReferenceDataResponse referenceData)
+        private static List<ValidationError> ValidateReadyForSubmission(JobReportResponse report, ReferenceDataResponse referenceData, bool requireInstallations)
         {
             var errors = new List<ValidationError>();
 
@@ -38,11 +38,11 @@ namespace Workslip.Application.Jobs
             AddRequired(errors, nameof(JobReportResponse.ReportNumber), report.ReportNumber, "Rapportnummer er påkrævet.");
             AddRequired(errors, $"{nameof(JobReportResponse.Customer)}.{nameof(CustomerInfo.Name)}", report.Customer?.Name, "Kundenavn er påkrævet.");
 
-            if (report.InstallationTypes.Count == 0)
+            if (requireInstallations && report.InstallationTypes.Count == 0)
             {
                 errors.Add(new ValidationError { Identifier = nameof(JobReportResponse.InstallationTypes), ErrorMessage = "Vælg mindst én installationstype." });
             }
-            else
+            else if (requireInstallations)
             {
                 foreach (var installationType in report.InstallationTypes)
                 {

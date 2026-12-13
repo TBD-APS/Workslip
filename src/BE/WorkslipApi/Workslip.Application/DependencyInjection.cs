@@ -66,9 +66,10 @@ public static IServiceCollection AddWorkslipApplication(this IServiceCollection 
     services.AddScoped<INotificationService, NotificationService>();
     services.AddScoped<IPushSubscriptionService, PushSubscriptionService>();
 
-    // Tenant module entitlement gate. Interim default entitles every module
-    // (no behaviour change); swap for the product-owned adapter later. See ADR 0015.
+    // Hosts that do not register the database keep every module on. The infrastructure
+    // registration replaces this with the stored allowlist when the API starts.
     services.AddScoped<IWorkslipModuleAccess, AllModulesEnabledAccess>();
+    services.AddScoped<IShopAccountService, ShopAccountService>();
 
     // Add FluentValidation validators (scans the entire assembly)
     services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());

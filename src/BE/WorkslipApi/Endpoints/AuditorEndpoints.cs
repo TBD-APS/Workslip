@@ -1,5 +1,6 @@
 using Workslip.Api.Helpers;
 using Workslip.Application.Auditing;
+using Workslip.Application.ModuleAccess;
 using Workslip.Application.Images;
 
 namespace Workslip.Api.Endpoints;
@@ -10,7 +11,8 @@ public static class AuditorEndpoints
     {
         var auditor = app.MapGroup("/api/auditor")
             .WithTags("auditor")
-            .RequireAuthorization(AuthPolicies.RequireAuditor);
+            .RequireAuthorization(AuthPolicies.RequireAuditor)
+            .RequireModule(WorkslipModuleKey.ComplianceEvidence);
 
         auditor.MapGet("/organizations", async (
             IAuditorService service,

@@ -4,6 +4,7 @@ using FluentValidation.Results;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Logging;
 using Workslip.Application.Auth;
+using Workslip.Application.ModuleAccess;
 using Workslip.Application.Notifications;
 using Workslip.Application.Worksheets;
 using Workslip.Domain;
@@ -26,7 +27,8 @@ public sealed class JobLifecycleService(
     ICurrentUserContext currentUser,
     ILogger<JobService> logger,
     JobValidationService jobValidationService,
-    INotificationService notificationService)
+    INotificationService notificationService,
+    IWorkslipModuleAccess? moduleAccess = null)
 {
     public async Task<Result<JobReportSummaryResponse>> ChangeStatusAsync(
         Guid id,
@@ -62,7 +64,17 @@ public sealed class JobLifecycleService(
         if (request.Status == JobStatus.InReview && job.Status != JobStatus.InReview)
         {
             var referenceData = await referenceDataRepository.GetAsync(organizationId.Value, cancellationToken);
-            var submitReady = jobValidationService.ValidateSubmitReady(job, referenceData);
+            var compliance = moduleAccess is null
+                || (await moduleAccess.EvaluateAsync(WorkslipModuleKey.ComplianceEvidence, cancellationToken)).IsEnabled;
+            if (!compliance && job.InstallationTypes.Count > 0)
+            {
+                return Result<JobReportSummaryResponse>.Invalid(new ValidationError
+                {
+                    Identifier = nameof(JobReportResponse.InstallationTypes),
+                    ErrorMessage = "KLS er slået fra for arbejdsområdet.",
+                });
+            }
+            var submitReady = jobValidationService.ValidateSubmitReady(job, referenceData, compliance);
             if (!submitReady.IsSuccess)
             {
                 return submitReady;
