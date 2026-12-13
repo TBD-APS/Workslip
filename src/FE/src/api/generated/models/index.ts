@@ -177,6 +177,7 @@ export * from './scanInventoryRequest';
 export * from './sendCodeRequest';
 export * from './setFavoriteRequest';
 export * from './setJobAuditorScopeRequest';
+export * from './shopAccountRequest';
 export * from './superAdminCreateUserRequest';
 export * from './superAdminFilialOptionResponse';
 export * from './superAdminOrganizationOptionResponse';

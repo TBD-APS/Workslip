@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workslip.Api.Helpers;
 using Workslip.Application.Integrations;
+using Workslip.Application.ModuleAccess;
 
 namespace Workslip.Api.Endpoints;
 
@@ -11,7 +12,7 @@ public static class AccountingIntegrationEndpoints
 
     public static IEndpointRouteBuilder MapAccountingIntegrationEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapAdminGroup("/api/accounting", "accounting");
+        var group = app.MapAdminGroup("/api/accounting", "accounting").RequireModule(WorkslipModuleKey.Automations);
 
         group.MapGet("/status", async (
             [FromServices] IAccountingOperationsService service,

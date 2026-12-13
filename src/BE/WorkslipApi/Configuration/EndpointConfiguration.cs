@@ -23,6 +23,7 @@ public static class EndpointConfiguration
         });
 
         app.MapOrganizationEndpoints();
+        app.MapShopAccountEndpoints();
         app.MapAuthEndpoints();
         app.MapCustomerFeatureEndpoints();
         app.MapProductMembershipEndpoints();

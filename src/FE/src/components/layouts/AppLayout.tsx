@@ -2,6 +2,7 @@ import { useNavigate, useLocation, NavLink, Navigate, Outlet } from 'react-route
 import { BookOpen, ClipboardList, Building2, CalendarDays, LogOut, Menu, PackageSearch, PlusCircle, Settings, ShieldCheck, User, Users, Sun, Moon, Bell, Search, X, BarChart3 } from 'lucide-react';
 import { useAuth } from '../../providers/useAuth';
 import { Can, useCan, useIsSuperAdmin } from '../../providers/permissions';
+import { FeatureGate } from '../../providers/moduleAccess';
 import { useEffect, useRef, useState } from 'react';
 import { DropdownProvider } from '../../providers/DropdownContext';
 import { useTheme } from '../../providers/ThemeProvider';
@@ -382,10 +383,12 @@ export const AppLayout = () => {
         </Can>
         {canUseAppCommands && (
           <Can permission="job:create">
-            <NavLink id="bottom-nav-inventory" to="/app/lager" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} onClick={() => scrollToTopIfActive('/app/lager')}>
-              <PackageSearch size={24} />
-              <span>Lager</span>
-            </NavLink>
+            <FeatureGate module="inventory">
+              <NavLink id="bottom-nav-inventory" to="/app/lager" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} onClick={() => scrollToTopIfActive('/app/lager')}>
+                <PackageSearch size={24} />
+                <span>Lager</span>
+              </NavLink>
+            </FeatureGate>
           </Can>
         )}
         <Can permission="user:manage">
@@ -407,10 +410,12 @@ export const AppLayout = () => {
           </NavLink>
         </Can>
         <Can permission="docs:view">
-          <NavLink id="bottom-nav-docs" to="/app/docs" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} onClick={() => scrollToTopIfActive('/app/docs')}>
-            <BookOpen size={24} />
-            <span>Dokumenter</span>
-          </NavLink>
+          <FeatureGate module="compliance-evidence">
+            <NavLink id="bottom-nav-docs" to="/app/docs" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} onClick={() => scrollToTopIfActive('/app/docs')}>
+              <BookOpen size={24} />
+              <span>Dokumenter</span>
+            </NavLink>
+          </FeatureGate>
         </Can>
         <button
           id="bottom-nav-search"

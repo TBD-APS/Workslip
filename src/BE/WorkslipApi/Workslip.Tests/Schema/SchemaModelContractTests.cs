@@ -37,6 +37,7 @@ public sealed class SchemaModelContractTests
         new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             ["Organizations"] = new[] { "Id", "Name", "Cvr", "CreatedAt", "UpdatedAt" },
+            ["OrganizationModuleEntitlements"] = new[] { "OrganizationId", "ModuleKey" },
             ["OrganizationFilials"] = new[] { "Id", "OrganizationId", "Name", "IsDefault", "CreatedAt", "UpdatedAt" },
             ["Users"] = new[]
             {
@@ -146,6 +147,7 @@ public sealed class SchemaModelContractTests
             ("JobConversationMessages", "wor551"),
             ("JobConversationReads", "wor551"),
             ("RefreshSessions", "wor467"),
+            ("OrganizationModuleEntitlements", "shop_account"),
         };
 
     [Fact]

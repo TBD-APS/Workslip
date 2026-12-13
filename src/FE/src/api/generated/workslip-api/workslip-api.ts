@@ -5,19 +5,27 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
+
+import type {
+  ShopAccountRequest
+} from '../models';
 
 import { customAxiosInstance } from '../../fetcherOrval';
 
@@ -127,3 +135,61 @@ export function useGetHealth<TData = Awaited<ReturnType<typeof getHealth>>, TErr
 
 
 
+export const postApiShopAccounts = (
+    nullShopAccountRequest?: null | ShopAccountRequest,
+ options?: SecondParameter<typeof customAxiosInstance>,signal?: AbortSignal
+) => {
+
+
+      return customAxiosInstance<void>(
+      {url: `/api/shop/accounts`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: nullShopAccountRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPostApiShopAccountsMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiShopAccounts>>, TError,{data?: null | ShopAccountRequest}, TContext>, request?: SecondParameter<typeof customAxiosInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiShopAccounts>>, TError,{data?: null | ShopAccountRequest}, TContext> => {
+
+const mutationKey = ['postApiShopAccounts'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiShopAccounts>>, {data?: null | ShopAccountRequest}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postApiShopAccounts(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiShopAccountsMutationResult = NonNullable<Awaited<ReturnType<typeof postApiShopAccounts>>>
+    export type PostApiShopAccountsMutationBody = null | ShopAccountRequest | undefined
+    export type PostApiShopAccountsMutationError = unknown
+
+    export const usePostApiShopAccounts = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiShopAccounts>>, TError,{data?: null | ShopAccountRequest}, TContext>, request?: SecondParameter<typeof customAxiosInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiShopAccounts>>,
+        TError,
+        {data?: null | ShopAccountRequest},
+        TContext
+      > => {
+      return useMutation(getPostApiShopAccountsMutationOptions(options), queryClient);
+    }

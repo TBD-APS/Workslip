@@ -10,7 +10,7 @@ using Workslip.Infrastructure.Schema;
 
 namespace Workslip.Infrastructure.Repositories;
 
-public sealed class EfOrganizationRepository : IOrganizationRepository, IOrganizationAdministrationRepository
+public sealed class EfOrganizationRepository : IOrganizationRepository, IOrganizationAdministrationRepository, IShopAccountRepository
 {
     private readonly SqlDbContext _dbContext;
     private readonly IDatabaseRetryPolicy _retryPolicy;
@@ -39,7 +39,23 @@ public sealed class EfOrganizationRepository : IOrganizationRepository, IOrganiz
         CreateOrganizationRequest request,
         string normalizedCvr,
         CancellationToken cancellationToken) =>
-        _retryPolicy.ExecuteAsync("organizations.create", token => CreateAsyncCoreAsync(request, normalizedCvr, token), cancellationToken);
+        _retryPolicy.ExecuteAsync("organizations.create", token => CreateAsyncCoreAsync(request, normalizedCvr, null, token), cancellationToken);
+
+    public Task<ShopAccountOrganization?> FindByCvrAsync(string normalizedCvr, CancellationToken cancellationToken) =>
+        _retryPolicy.ExecuteAsync("organizations.shop_find", token => FindByCvrAsyncCoreAsync(normalizedCvr, token), cancellationToken);
+
+    public Task<Guid?> FindEmailOwnerAsync(string normalizedEmail, CancellationToken cancellationToken) =>
+        _retryPolicy.ExecuteAsync("organizations.shop_email", token => FindEmailOwnerAsyncCoreAsync(normalizedEmail, token), cancellationToken);
+
+    public Task<OrganizationOnboardingResponse?> CreateWithModulesAsync(
+        CreateOrganizationRequest request,
+        string normalizedCvr,
+        IReadOnlyCollection<string> moduleKeys,
+        CancellationToken cancellationToken) =>
+        _retryPolicy.ExecuteAsync(
+            "organizations.shop_create",
+            token => CreateAsyncCoreAsync(request, normalizedCvr, moduleKeys, token),
+            cancellationToken);
 
     public Task<CurrentUserResponse?> GetCurrentUserAsync(Guid userId, CancellationToken cancellationToken) =>
         _retryPolicy.ExecuteAsync("organizations.current_user", token => GetCurrentUserAsyncCoreAsync(userId, token), cancellationToken);
@@ -105,9 +121,39 @@ public sealed class EfOrganizationRepository : IOrganizationRepository, IOrganiz
             .FirstOrDefaultAsync(organization => organization.Id == id, cancellationToken);
     }
 
+    private async Task<ShopAccountOrganization?> FindByCvrAsyncCoreAsync(string normalizedCvr, CancellationToken cancellationToken)
+    {
+        var organizationId = await _dbContext.Organizations.AsNoTracking()
+            .Where(organization => organization.Cvr == normalizedCvr)
+            .Select(organization => (Guid?)organization.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (organizationId is null)
+            return null;
+
+        var admin = await _dbContext.Users.AsNoTracking()
+            .Where(user => user.OrganizationId == organizationId && user.Role == Roles.Admin)
+            .OrderBy(user => user.CreatedAt)
+            .Select(user => new { user.Email, user.EntraId })
+            .FirstOrDefaultAsync(cancellationToken);
+        return new ShopAccountOrganization(
+            organizationId.Value,
+            string.IsNullOrWhiteSpace(admin?.Email) ? null : admin.Email,
+            !string.IsNullOrWhiteSpace(admin?.EntraId));
+    }
+
+    private async Task<Guid?> FindEmailOwnerAsyncCoreAsync(string normalizedEmail, CancellationToken cancellationToken)
+    {
+        var owner = await _dbContext.Users.AsNoTracking()
+            .Where(user => user.Email == normalizedEmail)
+            .Select(user => (Guid?)user.OrganizationId)
+            .FirstOrDefaultAsync(cancellationToken);
+        return owner;
+    }
+
     private async Task<OrganizationOnboardingResponse?> CreateAsyncCoreAsync(
         CreateOrganizationRequest request,
         string normalizedCvr,
+        IReadOnlyCollection<string>? entitledModules,
         CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
@@ -156,6 +202,20 @@ public sealed class EfOrganizationRepository : IOrganizationRepository, IOrganiz
             await _installationBaselineProvisioner.ProvisionAsync(
                 organizationId,
                 cancellationToken);
+
+            if (entitledModules is { Count: > 0 })
+            {
+                foreach (var moduleKey in entitledModules.Distinct(StringComparer.Ordinal))
+                {
+                    if (moduleKey.Length is < 1 or > 64 || moduleKey.Any(static c => !char.IsAsciiLetterOrDigit(c) && c != '-'))
+                        continue;
+                    _dbContext.OrganizationModuleEntitlements.Add(new OrganizationModuleEntitlementRow
+                    {
+                        OrganizationId = organizationId,
+                        ModuleKey = moduleKey,
+                    });
+                }
+            }
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 

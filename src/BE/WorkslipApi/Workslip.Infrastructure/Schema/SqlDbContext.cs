@@ -26,6 +26,8 @@ public sealed class SqlDbContext : DbContext
 
     public DbSet<OrganizationRow> Organizations => Set<OrganizationRow>();
 
+    public DbSet<OrganizationModuleEntitlementRow> OrganizationModuleEntitlements => Set<OrganizationModuleEntitlementRow>();
+
     public DbSet<UserDataRow> Users => Set<UserDataRow>();
 
     public DbSet<RefreshSessionRow> RefreshSessions => Set<RefreshSessionRow>();
@@ -88,6 +90,7 @@ public sealed class SqlDbContext : DbContext
 
 
         IdentityModelConfiguration.ConfigureOrganizations(modelBuilder);
+        ConfigureOrganizationModuleEntitlements(modelBuilder);
 
         IdentityModelConfiguration.ConfigureUsers(modelBuilder);
         ConfigureRefreshSessions(modelBuilder);
@@ -133,6 +136,18 @@ public sealed class SqlDbContext : DbContext
         ConfigureNotificationDeliveryLog(modelBuilder);
         ConfigureJobViews(modelBuilder);
         ConfigureIdempotencyRecords(modelBuilder);
+    }
+
+    private static void ConfigureOrganizationModuleEntitlements(ModelBuilder modelBuilder)
+    {
+        var entity = modelBuilder.Entity<OrganizationModuleEntitlementRow>();
+        entity.ToTable("OrganizationModuleEntitlements");
+        entity.HasKey(row => new { row.OrganizationId, row.ModuleKey });
+        entity.Property(row => row.ModuleKey).HasMaxLength(64).IsRequired();
+        entity.HasOne<OrganizationRow>()
+            .WithMany()
+            .HasForeignKey(row => row.OrganizationId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     private static void ConfigureRefreshSessions(ModelBuilder modelBuilder)
