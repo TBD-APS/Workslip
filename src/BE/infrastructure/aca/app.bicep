@@ -120,9 +120,11 @@ resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
         {
           name: 'frontend'
           image: frontendImage
+          // Consumption only requires the app total to be a listed combination: frontend and api
+          // together ask for 0.5 vCPU / 1 GiB (WOR-827). The static frontend peaks near 10 MiB.
           resources: {
             cpu: json('0.25')
-            memory: '0.5Gi'
+            memory: '0.25Gi'
           }
           probes: [
             {
@@ -180,9 +182,10 @@ resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
               mountPath: '/run/secrets'
             }
           ] : []
+          // The api has run at about 250 MiB and peaked near 280 MiB (WOR-827).
           resources: {
-            cpu: json('0.5')
-            memory: '1Gi'
+            cpu: json('0.25')
+            memory: '0.75Gi'
           }
           probes: [
             {
