@@ -5,11 +5,21 @@ on:
     branches: [main]
     paths:
       - 'src/BE/infrastructure/*.ps1'
+      - 'src/BE/infrastructure/**/*.bicep'
+      - '.github/actions/verify-live-logging/action.yml'
+      - '.github/workflows/aca-live-deploy.yml'
+      - '.github/workflows/aca-live-entra-guests.yml'
+      - '.github/workflows/infrastructure-production-reconcile.yml'
       - '.github/workflows/infrastructure-powershell-validation.yml'
   push:
     branches: [main]
     paths:
       - 'src/BE/infrastructure/*.ps1'
+      - 'src/BE/infrastructure/**/*.bicep'
+      - '.github/actions/verify-live-logging/action.yml'
+      - '.github/workflows/aca-live-deploy.yml'
+      - '.github/workflows/aca-live-entra-guests.yml'
+      - '.github/workflows/infrastructure-production-reconcile.yml'
       - '.github/workflows/infrastructure-powershell-validation.yml'
 
 permissions:
@@ -57,3 +67,37 @@ jobs:
           if ($failed) {
             throw 'One or more infrastructure PowerShell scripts failed parser validation.'
           }
+
+  logging:
+    name: Infrastructure · Verify platform log ownership
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check compiled templates and deployment paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          for template in main migration aca/foundation demo/foundation; do
+            az bicep build --file "src/BE/infrastructure/$template.bicep" --stdout |
+              jq -e --arg template "$template" '
+                [.. | objects | select(.existing != true) | select(.type? | strings | startswith("Microsoft."))] as $resources
+                | all($resources[]; (.type | ascii_downcase) != "microsoft.operationalinsights/workspaces")
+                  and (tostring | test("logAnal-mrsoftware|primarySharedKey|logAnalyticsConfiguration|3b03c2da-16b3-4a49-8834-0f8130efdd3b"; "i") | not)
+                  and (if $template == "demo/foundation" then
+                    any($resources[]; .type == "Microsoft.App/managedEnvironments" and .properties.appLogsConfiguration.destination == "azure-monitor")
+                    and any($resources[]; .type == "Microsoft.Insights/diagnosticSettings" and (.properties.workspaceId | contains("azf-mrsoftware-prod-logs")))
+                    and any($resources[]; .type == "Microsoft.Insights/components" and (.properties.WorkspaceResourceId | contains("azf-mrsoftware-prod-logs")))
+                  else
+                    all($resources[]; (.type | ascii_downcase | test("^microsoft\\.(insights/(diagnosticsettings|components)|app/managedenvironments)$") | not))
+                  end)' >/dev/null || { echo "::error::Check platform log ownership in $template"; exit 1; }
+          done
+          for workflow in aca-live-deploy aca-live-entra-guests; do
+            grep -Fq 'uses: ./.github/actions/verify-live-logging' ".github/workflows/$workflow.yml"
+          done
+          if grep -iE 'logAnal-mrsoftware|logAnalyticsWorkspace(Customer)?Id' .github/workflows/{aca-live-deploy,aca-live-entra-guests,infrastructure-production-reconcile}.yml >/dev/null; then
+            echo '::error::Workslip must use the existing platform logging route.'
+            exit 1
+          fi

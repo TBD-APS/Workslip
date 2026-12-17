@@ -20,13 +20,21 @@ The correct seam already exists and is already wired. The API emits through `Mic
 
 1. **Azure Monitor holds the data. Consumers read from it.** Workslip emits telemetry and logs to Application Insights and Log Analytics and does not deliver them anywhere else. MR SAAS'y queries the Log Analytics workspace with KQL through the Azure Monitor Query API.
 
-2. **Workslip holds no consumer identity.** No platform address, credential, token or transport configuration lives in the product. Access is granted the other way round: the consumer's own managed identity receives a read-only Azure role (`Log Analytics Reader` or `Monitoring Reader`) scoped to the workspace. That grant is revocable and auditable without a Workslip deployment.
+2. **Workslip holds no consumer identity.** Platform consumers use their own managed identities. Access to one product must not expose other products in the same workspace.
 
 3. **Cross-tenant access uses Azure Lighthouse, not a shared secret.** The `live` tenant migration means the consumer may sit in a different tenant. Delegated cross-tenant reading is what Lighthouse exists for; the alternative — a service principal with a client secret in the Workslip tenant — reintroduces exactly the credential this ADR removes.
 
 4. **Workslip's only obligation is to emit well.** Stable role names per service and environment, a tenant/organization dimension so a consumer can slice per customer, correlation identifiers through the chain, consistent severity, and no personal data in log messages. Emitting correctly is a product responsibility; consuming is not.
 
-## Preconditions
+## Shared workspace update (SAS-818, 17 December 2026)
+
+Platform owns the live routes to `azf-mrsoftware-prod-logs` in Sweden Central.
+Workslip reads the existing Application Insights component and environment.
+Live console and system logs arrive through Azure Monitor diagnostic settings.
+Workspace access, retention and daily quota are platform decisions. Workslip
+must not grant its API a reader role on the shared workspace.
+
+## Original preconditions
 
 The seam works. Three things around it did not, and each failed quietly rather
 than loudly. All three are addressed in the same change that recorded this
@@ -38,19 +46,19 @@ stops ingestion until the next day, so a consumer would have seen telemetry end
 mid-afternoon with no error anywhere, and the gap is unrecoverable — data not
 ingested is not stored late.
 
-The cap is now 2 GB/day, derived from the cost budget rather than picked. It
+The product-specific cap was 2 GB/day, derived from the cost budget rather than picked. It
 doubles the old cap, so it stops discarding signal unnoticed, while claiming
 about 60 GB/month against the roughly 266 of headroom `budgets.bicep` leaves
 above its baseline — near half of it rather than all. The always-warm replica
 in `aca/app.bicep` draws on the same headroom, so the two are read
-together. It stays capped rather than uncapped, because an uncapped workspace has
+together. It was capped, because an uncapped workspace has
 no brake at all, and the per-GB rate behind the currency estimate was not
 verified for this region: the GB figure is the real control. Measure actual daily
 ingestion before moving it again.
 
 **Retention.** The production workspace set no `retentionInDays` and inherited
-the Azure default, while the demo workspace stated its own. It is now stated
-explicitly as 30 days. The number is unchanged; what changed is that it is
+the Azure default, while the demo workspace stated its own. The original template stated
+30 days explicitly. The number is unchanged; what changed is that it is
 visible in the template, because it is the hard limit on how far back any
 consumer can query and should not be discovered by experiment.
 
@@ -70,9 +78,9 @@ injecting the scoped service would be a captive dependency.
 
 ## Consequences
 
-- The consumer gets everything — requests, dependencies, exceptions, traces, custom metrics and container logs — rather than the curated subset the old bridge chose in advance.
-- Onboarding a second product is the same mechanism against another workspace, not another bespoke bridge.
+- A consumer can query the requests, dependencies, exceptions, traces, custom metrics and container logs within its access scope.
+- Each product uses the shared workspace. Limit access and queries to the resources the consumer is authorised to inspect.
 - Workslip's telemetry code stays correct whether or not anyone is reading it, and a consumer outage is invisible to the product.
 - A consumer that stores Workslip logs becomes a processor of whatever those logs contain. Keeping personal data out of log messages is therefore a boundary condition, not hygiene; see the [compliance baseline](../../compliance/GDPR_AI_ACT_BASELINE.md).
-- Telemetry now costs more than it did. The old 1 GB/day cap kept spend near zero by discarding signal; a cap that leaves room for the full signal means the workspace can bill for it. That is the trade this decision makes, and the daily cap is the control for it.
-- Nothing here grants the consumer anything. The role assignment on the workspace, and the Lighthouse delegation if the consumer sits in another tenant, are separate steps outside this repository. Until they exist, Workslip emits correctly and no one is reading.
+- Monitor ingestion at the shared workspace. Its retention and cost controls affect all participating products.
+- Platform reviews and grants consumer access separately, including any cross-tenant delegation.

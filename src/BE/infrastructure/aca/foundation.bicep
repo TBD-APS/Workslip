@@ -6,13 +6,6 @@ param location string = resourceGroup().location
 @description('Stable prefix used for all live-app resources.')
 param namePrefix string = 'workslip-live-app'
 
-@description('Existing Log Analytics workspace that already receives live telemetry.')
-param logAnalyticsWorkspaceId string
-
-@description('Customer ID of the existing Log Analytics workspace.')
-param logAnalyticsWorkspaceCustomerId string
-
-@description('Existing production Key Vault that backs App Configuration secret references and scopes the shared data resource group.')
 param keyVaultId string
 
 param keyVaultName string
@@ -40,8 +33,6 @@ var tags = {
   workload: 'workslip'
   managedBy: 'bicep'
 }
-
-var workspaceKeys = listKeys(logAnalyticsWorkspaceId, '2023-09-01')
 
 var acrPullRoleDefinitionId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')
 var acrPushRoleDefinitionId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '8311e382-0749-4cb8-b61a-304f252e45ec')
@@ -85,19 +76,10 @@ resource registry 'Microsoft.ContainerRegistry/registries@2025-11-01' = {
   }
 }
 
-resource managedEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' = {
+// Platformy owns this live environment's log destination and diagnostic setting.
+// Both the normal rollout and the Entra repair only need its name.
+resource managedEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
   name: managedEnvironmentName
-  location: location
-  tags: tags
-  properties: {
-    appLogsConfiguration: {
-      destination: 'log-analytics'
-      logAnalyticsConfiguration: {
-        customerId: logAnalyticsWorkspaceCustomerId
-        sharedKey: workspaceKeys.primarySharedKey
-      }
-    }
-  }
 }
 
 resource runtimeIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
