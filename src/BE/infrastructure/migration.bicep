@@ -8,7 +8,6 @@ param sqlAdminPassword string = ''
 var compactCompany = replace(toLower(companyName), '-', '')
 var storageAccountName = take('st${compactCompany}${environment}', 24)
 var appInsightsName = 'ai-${companyName}-${environment}'
-var logAnalyticsName = 'logAnal-${companyName}-${environment}'
 var appServicePlanName = 'plan-${companyName}-${environment}'
 var webApiName = 'api-${companyName}-${environment}'
 var appConfigName = take('appcs-${companyName}-${environment}', 50)
@@ -21,27 +20,9 @@ var tags = {
   deploymentStage: 'migration'
 }
 
-resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
-  name: logAnalyticsName
-  location: location
-  tags: tags
-  properties: {
-    sku: { name: 'PerGB2018' }
-    workspaceCapping: { dailyQuotaGb: 1 }
-    publicNetworkAccessForIngestion: 'Enabled'
-    publicNetworkAccessForQuery: 'Enabled'
-  }
-}
-
-resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
+// Migration consumes the platform component without replacing its workspace.
+resource appInsights 'Microsoft.Insights/components@2020-02-02' existing = {
   name: appInsightsName
-  location: location
-  kind: 'web'
-  tags: tags
-  properties: {
-    Application_Type: 'web'
-    WorkspaceResourceId: logAnalytics.id
-  }
 }
 
 resource appServicePlan 'Microsoft.Web/serverfarms@2025-03-01' = {

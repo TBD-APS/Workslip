@@ -99,18 +99,15 @@ jobs:
           tenant-id: ${{ env.AZURE_TENANT_ID }}
           subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Check platform log routing before reconciliation
+        uses: ./.github/actions/verify-live-logging
+        with:
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
       - name: Reconcile runtime Graph permissions
         shell: bash
         run: |
           set -Eeuo pipefail
-          loganal_id="$(az monitor log-analytics workspace show \
-            --resource-group "$AZURE_RESOURCE_GROUP" \
-            --name logAnal-mrsoftwarev2-live \
-            --query id --output tsv)"
-          loganal_customer="$(az monitor log-analytics workspace show \
-            --resource-group "$AZURE_RESOURCE_GROUP" \
-            --name logAnal-mrsoftwarev2-live \
-            --query customerId --output tsv)"
           keyvault_id="$(az keyvault show \
             --resource-group "$AZURE_RESOURCE_GROUP" \
             --name kv-mrsoftwarev2-live \
@@ -123,8 +120,6 @@ jobs:
             --template-file src/BE/infrastructure/aca/foundation.bicep \
             --parameters \
               location="$AZURE_LOCATION" \
-              logAnalyticsWorkspaceId="$loganal_id" \
-              logAnalyticsWorkspaceCustomerId="$loganal_customer" \
               keyVaultId="$keyvault_id" \
               keyVaultName='kv-mrsoftwarev2-live' \
               appConfigurationName='appcs-mrsoftwarev2-live' \

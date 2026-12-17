@@ -26,7 +26,6 @@ param budgetEnabled bool = true
 param location string = resourceGroup().location
 param storageAccountName string       = take('st${companyName}${toLower(environment)}', 24)
 param appInsightsName string          = 'ai-${companyName}-${toLower(environment)}'
-param logAnalyticsName string          = 'logAnal-${companyName}-${toLower(environment)}'
 param appConfigurationName string     = take('appcs-${companyName}-${toLower(environment)}', 50)
 @allowed([
   'Default'
@@ -90,7 +89,6 @@ var roles = {
   storageBlobContributor:  'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
   storageBlobReader: '2a2b9908-6ea1-4ae2-8e65-a410df84e7d1'
   appConfigurationDataReader: '516239f1-63e1-4d78-a4de-a74fb236a071'
-  logAnalyticsDataReader: '3b03c2da-16b3-4a49-8834-0f8130efdd3b'
   keyVaultAdministrator: '00482a5a-887f-4fb3-b363-3b7fe8e74483'
   keyVaultSecretsUserRole: '4633458b-17de-408a-b874-0445c86b69e6'
   appConfigurationDataOwnerRole: '5ae67dd6-50cb-40e7-96ff-dc2bfa4b606b'
@@ -180,62 +178,10 @@ resource graphAppRoleAssignmentReadWriteAllForApiIdentity 'Microsoft.Graph/appRo
 // Monitoring
 // ──────────────────────────────────────────────────────────────────────────────
 
-resource logAnalyticsWorkspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
-  name: logAnalyticsName
-  location: location
-  tags: tags
-  properties: {
-    sku: {
-      name: 'PerGB2018'
-    }
-    // This workspace is the telemetry boundary (ADR 0020): the platform reads
-    // Workslip's telemetry here rather than receiving a delivery. A reached
-    // daily cap stops ingestion until the next day and the gap cannot be
-    // backfilled, so the cap has to leave room for the full signal — but not
-    // more room than the cost budget has.
-    //
-    // 2 GB/day is derived rather than picked. It doubles the previous 1 GB cap,
-    // which was tight enough that it may have been discarding signal unnoticed,
-    // while landing near half of the roughly 266 of headroom the budget in
-    // budgets.bicep leaves above its ~534 baseline: about 60 GB/month billable
-    // against about 30 before. The rest of that headroom is not free either —
-    // the always-warm replica in aca/app.bicep draws on the same budget.
-    //
-    // The per-GB rate was not verified for this region, so treat the currency
-    // side as an estimate and the GB side as the real control. Measure actual
-    // daily ingestion before moving this again; a cap is a ceiling, not a
-    // forecast, and raising it blind is how the budget starts alarming on
-    // normal operation.
-    workspaceCapping: {
-      dailyQuotaGb: 2
-    }
-    // Stated rather than inherited. This is the hard limit on how far back any
-    // consumer can query, so it belongs in the template where it can be seen.
-    retentionInDays: 30
-    publicNetworkAccessForIngestion: 'Enabled'
-    publicNetworkAccessForQuery: 'Enabled'
-  }
-}
-
-resource logAnalyticsDataReaderForApiIdentity 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(logAnalyticsWorkspace.id, identity.id, roles.logAnalyticsDataReader)
-  scope: logAnalyticsWorkspace
-  properties: {
-    principalId: identity.properties.principalId
-    principalType: 'ServicePrincipal'
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.logAnalyticsDataReader)
-  }
-}
-
-resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
+// Platform manages the workspace, its permissions, and the linked component.
+// Read the existing component for the application configuration only.
+resource appInsights 'Microsoft.Insights/components@2020-02-02' existing = {
   name: appInsightsName
-  location: location
-  kind: 'web'
-  tags: tags
-  properties: {
-    Application_Type: 'web'
-    WorkspaceResourceId: logAnalyticsWorkspace.id
-  }
 }
 
 module apiMonitoring './monitoring.bicep' = {
@@ -285,12 +231,10 @@ module platformObservability './observability.bicep' = {
   params: {
     companyName: companyName
     environment: environment
-    logAnalyticsWorkspaceId: logAnalyticsWorkspace.id
     actionGroupId: apiMonitoring.outputs.ACTION_GROUP_ID
     sqlServerName: sqlServer.name
     sqlDatabaseName: sqlDatabase.name
     storageAccountName: storageAccount.name
-    communicationServiceName: communicationService.name
     tags: tags
   }
 }

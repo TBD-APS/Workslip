@@ -19,7 +19,6 @@ param githubEnvironment string = 'demo'
 
 var suffix = uniqueString(subscription().id, resourceGroup().id)
 var compactPrefix = replace(namePrefix, '-', '')
-var logAnalyticsName = 'log-${namePrefix}'
 var appInsightsName = 'appi-${namePrefix}'
 var environmentName = 'cae-${namePrefix}'
 var registryName = take('acr${compactPrefix}${suffix}', 50)
@@ -39,19 +38,9 @@ var tags = {
   managedBy: 'bicep'
 }
 
-resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
-  name: logAnalyticsName
-  location: location
-  tags: tags
-  properties: {
-    sku: {
-      name: 'PerGB2018'
-    }
-    retentionInDays: 30
-    workspaceCapping: {
-      dailyQuotaGb: 1
-    }
-  }
+resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' existing = {
+  name: 'azf-mrsoftware-prod-logs'
+  scope: resourceGroup('rg-mrsoftware-platform')
 }
 
 resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
@@ -71,12 +60,27 @@ resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2024-03-01'
   tags: tags
   properties: {
     appLogsConfiguration: {
-      destination: 'log-analytics'
-      logAnalyticsConfiguration: {
-        customerId: logAnalytics.properties.customerId
-        sharedKey: listKeys(logAnalytics.id, '2022-10-01').primarySharedKey
-      }
+      destination: 'azure-monitor'
     }
+  }
+}
+
+// The demo owns this isolated environment. Its log target is the shared workspace.
+resource demoLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
+  name: 'central-container-logs'
+  scope: containerAppsEnvironment
+  properties: {
+    workspaceId: logAnalytics.id
+    logs: [
+      {
+        category: 'ContainerAppConsoleLogs'
+        enabled: true
+      }
+      {
+        category: 'ContainerAppSystemLogs'
+        enabled: true
+      }
+    ]
   }
 }
 

@@ -1,0 +1,39 @@
+name: Verify the Workslip live log route
+description: Read the platform-owned environment, diagnostic setting and Application Insights link.
+inputs:
+  subscription-id:
+    description: Subscription used by the infrastructure login.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Require the existing Sweden Central route
+      shell: bash
+      env:
+        SUBSCRIPTION: ${{ inputs.subscription-id }}
+      run: |
+        set -euo pipefail
+        [[ "$SUBSCRIPTION" == '103ca4bd-da5c-4713-ab24-1bade07f9e06' && "$AZURE_RESOURCE_GROUP" == 'rg-mrsoftwarev2-live' ]] || {
+          echo '::error::Unexpected Workslip live subscription or resource group.'
+          exit 1
+        }
+        base="/subscriptions/$SUBSCRIPTION/resourceGroups"
+        target="$base/rg-mrsoftware-platform/providers/Microsoft.OperationalInsights/workspaces/azf-mrsoftware-prod-logs"
+        source="$base/$AZURE_RESOURCE_GROUP/providers"
+        environment="$source/Microsoft.App/managedEnvironments/cae-workslip-live-app"
+        component="$source/Microsoft.Insights/components/ai-mrsoftwarev2-live"
+        read_arm() {
+          az rest --method get --subscription "$SUBSCRIPTION" --only-show-errors \
+            --url "https://management.azure.com$1" --query "$2" --output json
+        }
+        read_arm "$environment?api-version=2024-03-01" properties.appLogsConfiguration.destination |
+          jq -e '. == "azure-monitor"' >/dev/null
+        read_arm "$component?api-version=2020-02-02" properties.WorkspaceResourceId |
+          jq -e --arg target "$target" 'ascii_downcase == ($target | ascii_downcase)' >/dev/null
+        read_arm "$environment/providers/Microsoft.Insights/diagnosticSettings?api-version=2021-05-01-preview" \
+          'value[].{name:name,workspace:properties.workspaceId,categories:properties.logs[?enabled].category}' |
+          jq -e --arg target "$target" '
+            length == 1 and .[0].name == "central-container-logs"
+            and (.[0].workspace | ascii_downcase) == ($target | ascii_downcase)
+            and (.[0].categories | sort) == ["ContainerAppConsoleLogs","ContainerAppSystemLogs"]
+          ' >/dev/null

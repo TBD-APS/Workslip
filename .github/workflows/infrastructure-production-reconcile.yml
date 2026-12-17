@@ -105,8 +105,6 @@ jobs:
       location: ${{ steps.target.outputs.location }}
       resource_group: ${{ steps.target.outputs.resource_group }}
       webapp_name: ${{ steps.target.outputs.webapp_name }}
-      api_identity_name: ${{ steps.target.outputs.api_identity_name }}
-      log_analytics_workspace_name: ${{ steps.target.outputs.log_analytics_workspace_name }}
     steps:
       - name: Verify operator intent and emergency declaration
         shell: bash
@@ -225,8 +223,6 @@ jobs:
                 echo 'location=westeurope'
                 echo 'resource_group=rg-mrsoftware-prod'
                 echo 'webapp_name=api-mrsoftware-prod'
-                echo 'api_identity_name=id-mrsoftware-prod'
-                echo 'log_analytics_workspace_name=logAnal-mrsoftware-prod'
               } >> "${GITHUB_OUTPUT}"
               ;;
             new-tenant)
@@ -236,8 +232,6 @@ jobs:
                 echo 'company_name=mrsoftwarev2'
                 echo 'location=swedencentral'
                 echo 'resource_group=rg-mrsoftwarev2-live'
-                echo 'api_identity_name=id-mrsoftwarev2-live'
-                echo 'log_analytics_workspace_name=logAnal-mrsoftwarev2-live'
               } >> "${GITHUB_OUTPUT}"
               ;;
             *)
@@ -286,8 +280,6 @@ jobs:
       TARGET_LOCATION: ${{ needs.select-target.outputs.location }}
       AZURE_RESOURCE_GROUP: ${{ needs.select-target.outputs.resource_group }}
       AZURE_WEBAPP_NAME: ${{ needs.select-target.outputs.webapp_name }}
-      API_IDENTITY_NAME: ${{ needs.select-target.outputs.api_identity_name }}
-      LOG_ANALYTICS_WORKSPACE_NAME: ${{ needs.select-target.outputs.log_analytics_workspace_name }}
       INFRA_CLIENT_ID: ${{ vars.AZURE_INFRA_CLIENT_ID }}
       CUSTOM_EMAIL_DOMAIN_ENABLED: ${{ vars.ACS_CUSTOM_DOMAIN_ENABLED || 'false' }}
     steps:
@@ -427,6 +419,22 @@ jobs:
           });
           NODE
 
+      - name: Verify existing Application Insights destination
+        if: ${{ inputs.operation == 'reconcile' }}
+        shell: pwsh
+        env:
+          SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $target = "/subscriptions/$env:SUBSCRIPTION/resourceGroups/rg-mrsoftware-platform/providers/Microsoft.OperationalInsights/workspaces/azf-mrsoftware-prod-logs"
+          $component = "ai-$env:TARGET_COMPANY_NAME-$env:TARGET_ENVIRONMENT"
+          $linked = & az resource show --subscription $env:SUBSCRIPTION --resource-group $env:AZURE_RESOURCE_GROUP `
+            --name $component --resource-type Microsoft.Insights/components --api-version 2020-02-02 `
+            --query properties.WorkspaceResourceId --output tsv --only-show-errors
+          if ($LASTEXITCODE -ne 0 -or $linked -ne $target) {
+            throw 'The existing Application Insights component must use the shared platform workspace.'
+          }
+
       - name: Reconcile approved Azure infrastructure
         if: ${{ inputs.operation == 'reconcile' }}
         shell: pwsh
@@ -447,55 +455,11 @@ jobs:
             -Environment $env:TARGET_ENVIRONMENT `
             -CompanyName $env:TARGET_COMPANY_NAME
 
-      - name: Verify reconciled diagnostics boundary
-        if: ${{ inputs.operation == 'reconcile' }}
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-
-          function Invoke-AzureTsv {
-            param([Parameter(Mandatory = $true)][string[]]$Arguments)
-            $output = @(& az @Arguments 2>&1 | ForEach-Object { $_.ToString() })
-            if ($LASTEXITCODE -ne 0) {
-              throw "Azure CLI verification failed with exit code $LASTEXITCODE.`n$($output -join [Environment]::NewLine)"
-            }
-            return ($output -join [Environment]::NewLine).Trim()
-          }
-
-          $workspaceId = Invoke-AzureTsv -Arguments @(
-            'monitor', 'log-analytics', 'workspace', 'show',
-            '--resource-group', $env:AZURE_RESOURCE_GROUP,
-            '--workspace-name', $env:LOG_ANALYTICS_WORKSPACE_NAME,
-            '--query', 'customerId', '--output', 'tsv'
-          )
-          $workspaceResourceId = Invoke-AzureTsv -Arguments @(
-            'monitor', 'log-analytics', 'workspace', 'show',
-            '--resource-group', $env:AZURE_RESOURCE_GROUP,
-            '--workspace-name', $env:LOG_ANALYTICS_WORKSPACE_NAME,
-            '--query', 'id', '--output', 'tsv'
-          )
-
-          $apiPrincipalId = Invoke-AzureTsv -Arguments @(
-            'identity', 'show',
-            '--resource-group', $env:AZURE_RESOURCE_GROUP,
-            '--name', $env:API_IDENTITY_NAME,
-            '--query', 'principalId', '--output', 'tsv'
-          )
-          $readerAssignment = Invoke-AzureTsv -Arguments @(
-            'role', 'assignment', 'list',
-            '--assignee-object-id', $apiPrincipalId,
-            '--scope', $workspaceResourceId,
-            '--role', 'Log Analytics Data Reader',
-            '--query', '[0].id', '--output', 'tsv'
-          )
-
-          if ([string]::IsNullOrWhiteSpace($readerAssignment)) {
-            throw 'The API managed identity is missing Log Analytics Data Reader on the selected workspace.'
-          }
-
       - name: Verify current production API workspace setting
         if: ${{ inputs.operation == 'reconcile' && inputs.target == 'current-production' }}
         shell: pwsh
+        env:
+          SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
         run: |
           $ErrorActionPreference = 'Stop'
 
@@ -503,26 +467,28 @@ jobs:
             param([Parameter(Mandatory = $true)][string[]]$Arguments)
             $output = @(& az @Arguments 2>&1 | ForEach-Object { $_.ToString() })
             if ($LASTEXITCODE -ne 0) {
-              throw "Azure CLI verification failed with exit code $LASTEXITCODE.`n$($output -join [Environment]::NewLine)"
+              throw "Azure CLI verification failed with exit code $LASTEXITCODE."
             }
             return ($output -join [Environment]::NewLine).Trim()
           }
 
           $workspaceId = Invoke-AzureTsv -Arguments @(
             'monitor', 'log-analytics', 'workspace', 'show',
-            '--resource-group', $env:AZURE_RESOURCE_GROUP,
-            '--workspace-name', $env:LOG_ANALYTICS_WORKSPACE_NAME,
+            '--subscription', $env:SUBSCRIPTION,
+            '--resource-group', 'rg-mrsoftware-platform',
+            '--workspace-name', 'azf-mrsoftware-prod-logs',
             '--query', 'customerId', '--output', 'tsv'
           )
           $configuredWorkspaceId = Invoke-AzureTsv -Arguments @(
             'webapp', 'config', 'appsettings', 'list',
+            '--subscription', $env:SUBSCRIPTION,
             '--resource-group', $env:AZURE_RESOURCE_GROUP,
             '--name', $env:AZURE_WEBAPP_NAME,
             '--query', "[?name=='Azure__ApplicationInsights__WorkspaceId'].value | [0]",
             '--output', 'tsv'
           )
 
-          if ($configuredWorkspaceId -ne $workspaceId) {
+          if ([string]::IsNullOrWhiteSpace($workspaceId) -or $configuredWorkspaceId -ne $workspaceId) {
             throw 'The API workspace setting does not match the selected Log Analytics workspace.'
           }
 

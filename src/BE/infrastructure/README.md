@@ -223,7 +223,13 @@ Set the amount from measured consumption once the environment has run for a full
 
 ## Platform observability
 
-`observability.bicep` covers the resources the API depends on but that the API alerts cannot see. When SQL saturates or blob storage degrades, the API itself often stays up and healthy, so `apiAvailabilityAlert` and `apiHttp5xxAlert` stay quiet while users experience failures.
+Platformy's `infra/observability` root owns the live log routes. Workslip reads the existing `cae-workslip-live-app` environment and `ai-mrsoftwarev2-live` component. Provision the component with the platform before a baseline or migration deployment. Use incremental deployment so the platform resources stay in place.
+
+The live deployment and Entra reconciliation verify the environment destination, the single console and system log setting and the Application Insights link before changing the foundation. If the check fails, repair the route in Platformy. The product identity does not need workspace keys or read access to other products' logs.
+
+The demo owns its environment and its own diagnostic setting. It sends system and console logs to the same existing workspace using Azure Monitor. It does not create a workspace or change access to it.
+
+`observability.bicep` still defines the existing SQL and storage metric alerts.
 
 ### Alerts
 
@@ -243,7 +249,7 @@ The database is Basic tier — five DTU and a two gigabyte ceiling — so both l
 | Blob service | `StorageWrite`, `StorageDelete`, `Transaction` metrics | `StorageRead` |
 | Communication Services | All logs, all metrics | — |
 
-The workspace is capped at `dailyQuotaGb: 1`. That cap makes log selection more important, not less: a high-volume stream does not merely cost money, it crowds out the signals that matter once the cap is hit. Blob reads are by far the noisiest thing this system produces — every job image view is one — and carry almost no diagnostic value, so they are excluded while writes and deletes are kept.
+The platform controls retention and ingestion limits. Blob reads are omitted to avoid recording every job image view. Writes and deletes remain available for diagnosis.
 
 Communication Services logs matter more than their volume suggests. Invitations and one-time codes go out through that resource, and when delivery stops nothing errors — the mail simply never arrives, and onboarding fails silently.
 
@@ -253,7 +259,7 @@ There is no alert on email delivery failure. The diagnostic stream above is the 
 
 ### Dashboards
 
-These streams exist to be reported on, not only alerted on. Everything above lands in the `logAnal-<company>-<env>` workspace and is queryable from day one, which is what a later dashboard will be built from — cost per tenant, email delivery rate, storage growth, database headroom. Keep that in mind before narrowing what is collected: an alert only needs the threshold, a dashboard needs the history behind it.
+Query `azf-mrsoftware-prod-logs` in `rg-mrsoftware-platform` (Sweden Central). Scope queries to the Workslip resource and app. Verify new records with aggregate counts. A successful configuration check alone does not establish that new data has arrived.
 
 ## Distributed cache (Redis) — supported by the API, not provisioned in Azure
 

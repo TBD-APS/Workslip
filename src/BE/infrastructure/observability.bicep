@@ -4,9 +4,6 @@ param companyName string
 @description('Environment this observability configuration belongs to, for example prod.')
 param environment string
 
-@description('Log Analytics workspace that receives the diagnostic streams.')
-param logAnalyticsWorkspaceId string
-
 @description('Action group that receives the alerts. Reuses the API alert group so every operational signal lands in one place.')
 param actionGroupId string
 
@@ -19,9 +16,6 @@ param sqlDatabaseName string
 @description('Name of the storage account holding job images and document attachments.')
 param storageAccountName string
 
-@description('Name of the Azure Communication Services resource used for invitation and one-time-code email.')
-param communicationServiceName string
-
 param tags object
 
 var normalizedEnvironment = toLower(environment)
@@ -32,96 +26,10 @@ resource sqlDatabase 'Microsoft.Sql/servers/databases@2023-08-01-preview' existi
 
 resource storageAccount 'Microsoft.Storage/storageAccounts@2023-01-01' existing = {
   name: storageAccountName
-
-  resource blobService 'blobServices' existing = {
-    name: 'default'
-  }
 }
 
-resource communicationService 'Microsoft.Communication/communicationServices@2023-04-01' existing = {
-  name: communicationServiceName
-}
-
-/*
-  Diagnostic streams.
-
-  The workspace is capped at 1 GB/day. That cap makes log selection more important,
-  not less: a high-volume stream does not just cost money, it crowds out the signals
-  that matter once the cap is hit. Reads against the blob container are by far the
-  noisiest thing this system produces — every job image view is one — and they carry
-  almost no diagnostic value, so they are deliberately excluded while writes and
-  deletes are kept.
-*/
-
-resource sqlDiagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
-  name: 'diag-to-log-analytics'
-  scope: sqlDatabase
-  properties: {
-    workspaceId: logAnalyticsWorkspaceId
-    logs: [
-      {
-        categoryGroup: 'allLogs'
-        enabled: true
-      }
-    ]
-    metrics: [
-      {
-        category: 'Basic'
-        enabled: true
-      }
-    ]
-  }
-}
-
-resource blobDiagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
-  name: 'diag-to-log-analytics'
-  scope: storageAccount::blobService
-  properties: {
-    workspaceId: logAnalyticsWorkspaceId
-    logs: [
-      {
-        category: 'StorageWrite'
-        enabled: true
-      }
-      {
-        category: 'StorageDelete'
-        enabled: true
-      }
-    ]
-    metrics: [
-      {
-        category: 'Transaction'
-        enabled: true
-      }
-    ]
-  }
-}
-
-/*
-  Invitations and one-time codes go out through this resource. When email stops being
-  delivered, onboarding fails silently: nothing errors, the mail simply never arrives.
-  Routing the operational logs here is the prerequisite for both alerting on that and
-  for reporting on delivery rates later. Volume is low.
-*/
-resource communicationDiagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
-  name: 'diag-to-log-analytics'
-  scope: communicationService
-  properties: {
-    workspaceId: logAnalyticsWorkspaceId
-    logs: [
-      {
-        categoryGroup: 'allLogs'
-        enabled: true
-      }
-    ]
-    metrics: [
-      {
-        category: 'AllMetrics'
-        enabled: true
-      }
-    ]
-  }
-}
+// Platformy's observability root owns SQL, blob and communication diagnostics.
+// An incremental product deployment leaves those settings in place.
 
 /*
   Alerts. The database is Basic tier — five DTU and a two gigabyte ceiling — so both
@@ -250,7 +158,3 @@ resource blobAvailabilityAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
     windowSize: 'PT5M'
   }
 }
-
-output SQL_DIAGNOSTICS_ID string = sqlDiagnostics.id
-output BLOB_DIAGNOSTICS_ID string = blobDiagnostics.id
-output COMMUNICATION_DIAGNOSTICS_ID string = communicationDiagnostics.id
