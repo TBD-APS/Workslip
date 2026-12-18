@@ -3,16 +3,21 @@ param(
     [string]$Environment,
     [string]$CompanyName = 'mrsoftware',
     [string]$MigrationsPath = (Join-Path $PSScriptRoot 'database\migrations'),
+    # The rebuilt production names (ADR 0006 in TBD-APS/platformy) do not follow the
+    # company/environment convention below, so a release can name them explicitly.
+    [string]$ResourceGroup = '',
+    [string]$SqlServerName = '',
+    [string]$SqlDatabaseName = '',
     [switch]$ValidateOnly
 )
 
 $ErrorActionPreference = 'Stop'
 
 $normalizedEnvironment = $Environment.ToLowerInvariant()
-$resourceGroup = "rg-$CompanyName-$normalizedEnvironment"
-$sqlServerName = "db-$CompanyName-$normalizedEnvironment-server"
+$resourceGroup = if ($ResourceGroup) { $ResourceGroup } else { "rg-$CompanyName-$normalizedEnvironment" }
+$sqlServerName = if ($SqlServerName) { $SqlServerName } else { "db-$CompanyName-$normalizedEnvironment-server" }
 $sqlServerFqdn = "$sqlServerName.database.windows.net"
-$sqlDatabaseName = "db-$CompanyName-$normalizedEnvironment"
+$sqlDatabaseName = if ($SqlDatabaseName) { $SqlDatabaseName } else { "db-$CompanyName-$normalizedEnvironment" }
 $firewallRuleName = "AllowDatabaseMigration-$([Guid]::NewGuid().ToString('N').Substring(0, 12))"
 $migrationLockName = 'Workslip.SchemaMigrations'
 

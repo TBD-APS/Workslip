@@ -132,16 +132,16 @@ The workflow:
 1. refuses any ref other than `refs/heads/main`;
 2. checks out the exact selected SHA;
 3. runs `node tools/release/verify-production-eligibility.mjs --sha "$GITHUB_SHA"` before any Azure login;
-4. builds `workslip-live-app-frontend:<sha>` from `src/FE/Dockerfile` with `az acr build`, passing the Microsoft-login `VITE_AZURE_AD_*` values as build arguments and failing closed when any is missing;
-5. builds `workslip-live-app-api:<sha>` from `src/BE/WorkslipApi/Dockerfile.demo` in the same run;
-6. deploys both images as one revision of `ca-workslip-live-app` through `src/BE/infrastructure/aca/app.bicep`; and
+4. builds `workslip/frontend:<sha>` in the shared registry `crmrsoftwareprod` from `src/FE/Dockerfile` with `az acr build`, passing the Microsoft-login `VITE_AZURE_AD_*` values as build arguments and failing closed when any is missing;
+5. builds `workslip/api:<sha>` from `src/BE/WorkslipApi/Dockerfile.demo` in the same run;
+6. deploys both images by digest as one revision of `ca-workslip-prod` on the shared environment `cae-mrsoftware-prod` through `src/BE/infrastructure/aca/app.bicep`; and
 7. requires `tools/release/post-deploy-smoke.sh` to pass against the public URL before the release is reported successful.
 
 The image is served by nginx, not by a hosting platform's edge. `src/FE/Dockerfile` builds the Vite output and copies it into `nginxinc/nginx-unprivileged` together with `src/FE/nginx.conf`, which owns the SPA fallback (`try_files $uri $uri/ /index.html`), the `/api/` reverse proxy to the API container on `127.0.0.1:5262`, the `/health` passthrough and the frontend cache-control policy. Changing frontend routing, proxying or cache headers means changing `src/FE/nginx.conf` and shipping a new image; there is no dashboard-level override.
 
 The image build does **not** call `generate:api:dev` or fetch OpenAPI from a remote development API. `npm run build` is `tsc -b && npm run typecheck:sw && vite build`. The generated API client is committed and its parity with the same-revision backend contract is a blocking CI check.
 
-Registry access uses the runtime managed identity with `AcrPull`; ACR admin credentials must stay disabled and the workflow verifies both before it deploys. Images are tagged with the exact SHA, so a production revision is always traceable to one validated commit.
+Registry access uses the runtime managed identity `id-workslip-prod` with Repository Reader on `workslip/` only, granted in TBD-APS/platformy `infra/shared-container-registry/access.tf`; registry admin credentials must stay disabled and the workflow verifies both before it deploys. The release identity `id-workslip-release-prod` builds and pushes, and `id-workslip-migrate-prod` alone applies migrations. Images are tagged with the exact SHA and deployed by digest, so a production revision is always traceable to one validated commit.
 
 The public domain is bound separately. See [Frontend · Production domain](#frontend--production-domain).
 

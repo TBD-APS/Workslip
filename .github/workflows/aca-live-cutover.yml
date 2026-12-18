@@ -34,12 +34,15 @@ jobs:
     timeout-minutes: 45
     environment: live
     env:
-      AZURE_RESOURCE_GROUP: rg-mrsoftwarev2-live
-      CONTAINER_APP: ca-workslip-live-app
-      CONTAINER_APP_ENVIRONMENT: cae-workslip-live-app
+      # Rebuilt on 2026-12-18 (ADR 0006 in TBD-APS/platformy). The shared environment lives in
+      # rg-mrsoftware-prod, so the managed certificate is created there and the identity that binds
+      # the hostname needs managed-certificate write on cae-mrsoftware-prod.
+      AZURE_RESOURCE_GROUP: rg-workslip-prod
+      CONTAINER_APP: ca-workslip-prod
+      CONTAINER_APP_ENVIRONMENT: /subscriptions/103ca4bd-da5c-4713-ab24-1bade07f9e06/resourceGroups/rg-mrsoftware-prod/providers/Microsoft.App/managedEnvironments/cae-mrsoftware-prod
       LIVE_DOMAIN: app.mrsoftware.dk
       LEGACY_WEBAPP: api-mrsoftwarev2-live
-      INFRA_CLIENT_ID: ${{ vars.AZURE_INFRA_CLIENT_ID || secrets.AZURE_CLIENT_ID }}
+      INFRA_CLIENT_ID: ${{ vars.AZURE_RELEASE_CLIENT_ID }}
       LOGIN_REDIRECT_URI: ${{ secrets.VITE_AZURE_AD_LOGIN_REDIRECT_URI }}
     steps:
       - name: Require main and explicit mutation intent

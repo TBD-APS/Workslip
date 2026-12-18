@@ -186,8 +186,6 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           & ./src/BE/infrastructure/aca/configure-live-app-database-access.ps1 `
-            -CompanyName mrsoftwarev2 `
-            -Environment live `
             -RuntimeIdentityName $env:RUNTIME_IDENTITY `
             -RuntimeClientId '${{ steps.identities.outputs.runtime_client_id }}' `
             -RuntimePrincipalId '${{ steps.identities.outputs.runtime_principal_id }}'

@@ -20,14 +20,24 @@ jobs:
     timeout-minutes: 75
     environment: live
     env:
-      AZURE_RESOURCE_GROUP: rg-mrsoftwarev2-live
+      # Rebuilt on 2026-12-18 with the names of ADR 0006 in TBD-APS/platformy. The environment,
+      # registry, App Configuration, Key Vault and Application Insights are shared and owned by
+      # platformy in rg-mrsoftware-prod; Workslip owns only rg-workslip-prod.
+      AZURE_RESOURCE_GROUP: rg-workslip-prod
+      SHARED_RESOURCE_GROUP: rg-mrsoftware-prod
       AZURE_LOCATION: swedencentral
-      LIVE_SQL_SERVER: db-mrsoftwarev2-live-server
-      LIVE_SQL_DATABASE: db-mrsoftwarev2-live
-      LIVE_RUNTIME_IDENTITY: id-workslip-live-app
-      LIVE_MIGRATION_IDENTITY: id-mrsoftwarev2-live-migration
-      APP_CONFIG_ENDPOINT: https://appcs-mrsoftwarev2-live.azconfig.io
-      INFRA_CLIENT_ID: ${{ vars.AZURE_INFRA_CLIENT_ID || secrets.AZURE_CLIENT_ID }}
+      CONTAINER_APP: ca-workslip-prod
+      CONTAINER_APPS_ENVIRONMENT: cae-mrsoftware-prod
+      REGISTRY_NAME: crmrsoftwareprod
+      LIVE_SQL_SERVER: sql-workslip-prod
+      LIVE_SQL_DATABASE: sqldb-workslip-prod
+      LIVE_RUNTIME_IDENTITY: id-workslip-prod
+      APP_CONFIG_ENDPOINT: https://appcs-mrsoftware-prod.azconfig.io
+      APPLICATION_INSIGHTS: appi-mrsoftware-prod
+      STORAGE_ACCOUNT: stmrsoftwareprod
+      # id-workslip-release-prod builds, pushes and deploys; id-workslip-migrate-prod alone changes the schema.
+      RELEASE_CLIENT_ID: ${{ vars.AZURE_RELEASE_CLIENT_ID }}
+      MIGRATION_CLIENT_ID: ${{ vars.AZURE_MIGRATION_CLIENT_ID }}
     steps:
       - name: Require main
         shell: bash
@@ -70,7 +80,7 @@ jobs:
           base="$(git rev-parse HEAD^)"
           node tools/release/verify-migration-compatibility.mjs "$base" "$GITHUB_SHA"
 
-      - name: Verify Azure bootstrap configuration
+      - name: Verify Azure release configuration
         shell: bash
         env:
           TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
@@ -78,7 +88,8 @@ jobs:
         run: |
           set -Eeuo pipefail
           missing=()
-          [[ -n "$INFRA_CLIENT_ID" ]] || missing+=(AZURE_INFRA_CLIENT_ID-or-AZURE_CLIENT_ID)
+          [[ -n "$RELEASE_CLIENT_ID" ]] || missing+=(AZURE_RELEASE_CLIENT_ID)
+          [[ -n "$MIGRATION_CLIENT_ID" ]] || missing+=(AZURE_MIGRATION_CLIENT_ID)
           [[ -n "$TENANT_ID" ]] || missing+=(AZURE_TENANT_ID)
           [[ -n "$SUBSCRIPTION_ID" ]] || missing+=(AZURE_SUBSCRIPTION_ID)
           if (( ${#missing[@]} > 0 )); then
@@ -86,10 +97,10 @@ jobs:
             exit 1
           fi
 
-      - name: Azure login as infrastructure bootstrap identity
+      - name: Azure login as the Workslip release identity
         uses: azure/login@v3
         with:
-          client-id: ${{ env.INFRA_CLIENT_ID }}
+          client-id: ${{ env.RELEASE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
@@ -97,9 +108,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          for file in foundation.bicep runtimeDataAccess.bicep app.bicep; do
-            az bicep build --file "src/BE/infrastructure/aca/$file" --stdout >/dev/null
-          done
+          az bicep build --file src/BE/infrastructure/aca/app.bicep --stdout >/dev/null
 
       - name: Verify existing live resource group boundary
         shell: bash
@@ -114,151 +123,90 @@ jobs:
             exit 1
           }
 
-      - name: Check platform log routing before reconciliation
+      - name: Check platform log routing before release
         uses: ./.github/actions/verify-live-logging
         with:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Resolve existing live shared resources
+      - name: Resolve shared and Workslip resources
         id: shared
         shell: bash
         run: |
           set -Eeuo pipefail
-          keyvault_id="$(az keyvault show \
-            --resource-group "$AZURE_RESOURCE_GROUP" --name kv-mrsoftwarev2-live \
-            --query id --output tsv)"
           appinsights_conn="$(az resource show \
-            --resource-group "$AZURE_RESOURCE_GROUP" \
-            --name ai-mrsoftwarev2-live \
+            --resource-group "$SHARED_RESOURCE_GROUP" \
+            --name "$APPLICATION_INSIGHTS" \
             --resource-type Microsoft.Insights/components \
             --api-version 2020-02-02 \
             --query properties.ConnectionString --output tsv)"
           sql_fqdn="$(az sql server show \
             --resource-group "$AZURE_RESOURCE_GROUP" --name "$LIVE_SQL_SERVER" \
             --query fullyQualifiedDomainName --output tsv)"
+          registry_id="$(az acr show --name "$REGISTRY_NAME" --query id --output tsv)"
+          login_server="$(az acr show --name "$REGISTRY_NAME" --query loginServer --output tsv)"
+          runtime="$(az identity show --resource-group "$AZURE_RESOURCE_GROUP" --name "$LIVE_RUNTIME_IDENTITY" \
+            --query '[id, principalId, clientId]' --output tsv | tr '\n' ' ')"
+          read -r runtime_id runtime_principal_id runtime_client_id <<< "$runtime"
+          [[ -n "$runtime_id" && -n "$runtime_principal_id" && -n "$runtime_client_id" ]] || {
+            echo "::error::Runtime identity $LIVE_RUNTIME_IDENTITY was not found in $AZURE_RESOURCE_GROUP."
+            exit 1
+          }
+          echo "::add-mask::$appinsights_conn"
           {
-            echo "keyvault_id=$keyvault_id"
             echo "app_insights_connection_string=$appinsights_conn"
             echo "sql_server_fqdn=$sql_fqdn"
+            echo "registry_id=$registry_id"
+            echo "registry_login_server=$login_server"
+            echo "runtime_identity_id=$runtime_id"
+            echo "runtime_principal_id=$runtime_principal_id"
+            echo "runtime_client_id=$runtime_client_id"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Reconcile live-app foundation
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          repository_name="${GITHUB_REPOSITORY#*/}"
-          az deployment group create \
-            --resource-group "$AZURE_RESOURCE_GROUP" \
-            --name workslip-live-app-foundation \
-            --template-file src/BE/infrastructure/aca/foundation.bicep \
-            --parameters \
-              location="$AZURE_LOCATION" \
-              keyVaultId='${{ steps.shared.outputs.keyvault_id }}' \
-              keyVaultName='kv-mrsoftwarev2-live' \
-              appConfigurationName='appcs-mrsoftwarev2-live' \
-              storageAccountName='stmrsoftwarev2live' \
-              githubOwner="$GITHUB_REPOSITORY_OWNER" \
-              githubOwnerId="$GITHUB_REPOSITORY_OWNER_ID" \
-              githubRepository="$repository_name" \
-              githubRepositoryId="$GITHUB_REPOSITORY_ID" \
-              githubEnvironment='live' \
-            --only-show-errors \
-            --output none
-
-      - name: Resolve foundation outputs
-        id: foundation
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          output() {
-            az deployment group show \
-              --resource-group "$AZURE_RESOURCE_GROUP" \
-              --name workslip-live-app-foundation \
-              --query "properties.outputs.$1.value" \
-              --output tsv
-          }
-          {
-            echo "environment_name=$(output managedEnvironmentName)"
-            echo "acr_id=$(output registryId)"
-            echo "acr_name=$(output registryName)"
-            echo "acr_login_server=$(output registryLoginServer)"
-            echo "runtime_identity_name=$(output runtimeIdentityName)"
-            echo "runtime_identity_id=$(output runtimeIdentityId)"
-            echo "runtime_principal_id=$(output runtimeIdentityPrincipalId)"
-            echo "runtime_client_id=$(output runtimeIdentityClientId)"
-            echo "ci_client_id=$(output ciIdentityClientId)"
-            echo "migration_client_id=$(az identity show \
-              --resource-group "$AZURE_RESOURCE_GROUP" \
-              --name "$LIVE_MIGRATION_IDENTITY" \
-              --query clientId --output tsv)"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Verify ACR managed-identity authentication
+      - name: Verify registry managed-identity authentication
         shell: bash
         env:
-          ACR_ID: ${{ steps.foundation.outputs.acr_id }}
-          ACR_NAME: ${{ steps.foundation.outputs.acr_name }}
-          RUNTIME_PRINCIPAL_ID: ${{ steps.foundation.outputs.runtime_principal_id }}
+          REGISTRY_ID: ${{ steps.shared.outputs.registry_id }}
+          RUNTIME_PRINCIPAL_ID: ${{ steps.shared.outputs.runtime_principal_id }}
         run: |
           set -Eeuo pipefail
 
-          admin_enabled="$(az acr show --name "$ACR_NAME" --query adminUserEnabled --output tsv)"
+          admin_enabled="$(az acr show --name "$REGISTRY_NAME" --query adminUserEnabled --output tsv)"
           if [[ "$admin_enabled" != 'false' ]]; then
-            echo "::error::ACR admin credentials must remain disabled. Current adminUserEnabled=$admin_enabled"
+            echo "::error::Registry admin credentials must remain disabled. Current adminUserEnabled=$admin_enabled"
             exit 1
           fi
 
-          arm_auth="$(az acr config authentication-as-arm show --registry "$ACR_NAME" --query status --output tsv)"
-          if [[ "$arm_auth" != 'enabled' ]]; then
-            echo "::error::ACR ARM-audience authentication is '$arm_auth'; managed-identity image pulls require it to be enabled."
-            exit 1
-          fi
-
-          assignment_count=0
-          for attempt in {1..10}; do
-            assignment_count="$(az role assignment list \
-              --assignee "$RUNTIME_PRINCIPAL_ID" \
-              --scope "$ACR_ID" \
-              --role AcrPull \
-              --query 'length(@)' \
-              --output tsv)"
-            if [[ "$assignment_count" =~ ^[0-9]+$ ]] && (( assignment_count > 0 )); then
-              break
-            fi
-            sleep 3
-          done
-
+          # TBD-APS/platformy grants the runtime identity Container Registry Repository Reader,
+          # conditioned on workslip/ (infra/shared-container-registry/access.tf).
+          assignment_count="$(az role assignment list \
+            --assignee "$RUNTIME_PRINCIPAL_ID" \
+            --scope "$REGISTRY_ID" \
+            --role 'Container Registry Repository Reader' \
+            --query 'length(@)' \
+            --output tsv)"
           if ! [[ "$assignment_count" =~ ^[0-9]+$ ]] || (( assignment_count < 1 )); then
-            echo "::error::Runtime managed identity does not have AcrPull on $ACR_NAME."
+            echo "::error::Runtime identity $LIVE_RUNTIME_IDENTITY has no Repository Reader grant on $REGISTRY_NAME."
             exit 1
           fi
 
-      - name: Allow new federated identities to propagate
-        shell: bash
-        run: sleep 20
-
-      - name: Logout infrastructure bootstrap identity
-        shell: bash
-        run: az logout
-
-      - name: Azure login as dedicated live-app deployment identity
-        uses: azure/login@v3
-        with:
-          client-id: ${{ steps.foundation.outputs.ci_client_id }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Build immutable live-app API image in ACR
+      - name: Build immutable live-app API image in the shared registry
+        id: api_image
         shell: bash
         run: |
           set -Eeuo pipefail
+          # The registry uses repository permissions (ABAC): a quick build pushes as its caller.
           az acr build \
-            --registry '${{ steps.foundation.outputs.acr_name }}' \
-            --image "workslip-live-app-api:$GITHUB_SHA" \
+            --registry "$REGISTRY_NAME" \
+            --image "workslip/api:$GITHUB_SHA" \
             --file src/BE/WorkslipApi/Dockerfile \
+            --source-acr-auth-id '[caller]' \
             .
+          digest="$(az acr repository show --name "$REGISTRY_NAME" --image "workslip/api:$GITHUB_SHA" --query digest --output tsv)"
+          [[ "$digest" == sha256:* ]] || { echo "::error::No digest for workslip/api:$GITHUB_SHA"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
-      - name: Build immutable live-app frontend image in ACR
+      - name: Build immutable live-app frontend image in the shared registry
+        id: frontend_image
         shell: bash
         env:
           VITE_AZURE_AD_TENANT_ID: ${{ secrets.VITE_AZURE_AD_TENANT_ID }}
@@ -275,23 +223,27 @@ jobs:
             fi
           done
           az acr build \
-            --registry '${{ steps.foundation.outputs.acr_name }}' \
-            --image "workslip-live-app-frontend:$GITHUB_SHA" \
+            --registry "$REGISTRY_NAME" \
+            --image "workslip/frontend:$GITHUB_SHA" \
             --file src/FE/Dockerfile \
+            --source-acr-auth-id '[caller]' \
             --build-arg VITE_AZURE_AD_TENANT_ID="$VITE_AZURE_AD_TENANT_ID" \
             --build-arg VITE_AZURE_AD_CLIENT_ID="$VITE_AZURE_AD_CLIENT_ID" \
             --build-arg VITE_AZURE_AD_SCOPE="$VITE_AZURE_AD_SCOPE" \
             --build-arg VITE_AZURE_AD_LOGIN_REDIRECT_URI="$VITE_AZURE_AD_LOGIN_REDIRECT_URI" \
             src/FE
+          digest="$(az acr repository show --name "$REGISTRY_NAME" --image "workslip/frontend:$GITHUB_SHA" --query digest --output tsv)"
+          [[ "$digest" == sha256:* ]] || { echo "::error::No digest for workslip/frontend:$GITHUB_SHA"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
-      - name: Logout deployment identity before database mutation
+      - name: Logout release identity before database mutation
         shell: bash
         run: az logout
 
-      - name: Azure login as dedicated live migration identity
+      - name: Azure login as the Workslip migration identity
         uses: azure/login@v3
         with:
-          client-id: ${{ steps.foundation.outputs.migration_client_id }}
+          client-id: ${{ env.MIGRATION_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
@@ -311,27 +263,31 @@ jobs:
           $ErrorActionPreference = 'Stop'
           & ./src/BE/infrastructure/run-database-migrations.ps1 `
             -Environment live `
-            -CompanyName mrsoftwarev2
+            -CompanyName workslip `
+            -ResourceGroup $env:AZURE_RESOURCE_GROUP `
+            -SqlServerName $env:LIVE_SQL_SERVER `
+            -SqlDatabaseName $env:LIVE_SQL_DATABASE
 
       - name: Grant runtime identity least-privilege database roles
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           & ./src/BE/infrastructure/aca/configure-live-app-database-access.ps1 `
-            -CompanyName mrsoftwarev2 `
-            -Environment live `
-            -RuntimeIdentityName '${{ steps.foundation.outputs.runtime_identity_name }}' `
-            -RuntimePrincipalId '${{ steps.foundation.outputs.runtime_principal_id }}' `
-            -RuntimeClientId '${{ steps.foundation.outputs.runtime_client_id }}'
+            -ResourceGroup $env:AZURE_RESOURCE_GROUP `
+            -SqlServerName $env:LIVE_SQL_SERVER `
+            -SqlDatabaseName $env:LIVE_SQL_DATABASE `
+            -RuntimeIdentityName $env:LIVE_RUNTIME_IDENTITY `
+            -RuntimePrincipalId '${{ steps.shared.outputs.runtime_principal_id }}' `
+            -RuntimeClientId '${{ steps.shared.outputs.runtime_client_id }}'
 
-      - name: Logout live migration identity
+      - name: Logout migration identity
         shell: bash
         run: az logout
 
-      - name: Azure login as dedicated live-app deployment identity for release
+      - name: Azure login as the Workslip release identity for release
         uses: azure/login@v3
         with:
-          client-id: ${{ steps.foundation.outputs.ci_client_id }}
+          client-id: ${{ env.RELEASE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
@@ -346,11 +302,11 @@ jobs:
           # The first deploy (no app yet) legitimately has none.
           if az containerapp show \
             --resource-group "$AZURE_RESOURCE_GROUP" \
-            --name ca-workslip-live-app \
+            --name "$CONTAINER_APP" \
             --only-show-errors --output none 2>/dev/null; then
             bindings="$(az containerapp hostname list \
               --resource-group "$AZURE_RESOURCE_GROUP" \
-              --name ca-workslip-live-app \
+              --name "$CONTAINER_APP" \
               --query '[].{name:name,certificateId:certificateId,bindingType:bindingType}' \
               --output json)"
           else
@@ -370,16 +326,16 @@ jobs:
         id: app
         shell: bash
         env:
-          ACR_LOGIN_SERVER: ${{ steps.foundation.outputs.acr_login_server }}
+          LOGIN_SERVER: ${{ steps.shared.outputs.registry_login_server }}
           APP_INSIGHTS_CONNECTION_STRING: ${{ steps.shared.outputs.app_insights_connection_string }}
           CUSTOM_DOMAINS: ${{ steps.domains.outputs.bindings }}
           # Authy customer-feature reader key (SAS-744). A versionless secret URL,
           # not key material; the runtime identity can read only this one secret.
-          CUSTOMER_FEATURES_KEY_SECRET_URL: https://motorlivekvks33kz.vault.azure.net/secrets/workslip-customer-features-key
+          CUSTOMER_FEATURES_KEY_SECRET_URL: https://kv-mrsoftware-prod.vault.azure.net/secrets/workslip-customer-features-key
         run: |
           set -Eeuo pipefail
-          frontend_image="$ACR_LOGIN_SERVER/workslip-live-app-frontend:$GITHUB_SHA"
-          api_image="$ACR_LOGIN_SERVER/workslip-live-app-api:$GITHUB_SHA"
+          frontend_image="$LOGIN_SERVER/workslip/frontend@${{ steps.frontend_image.outputs.digest }}"
+          api_image="$LOGIN_SERVER/workslip/api@${{ steps.api_image.outputs.digest }}"
 
           az deployment group create \
             --resource-group "$AZURE_RESOURCE_GROUP" \
@@ -387,9 +343,11 @@ jobs:
             --template-file src/BE/infrastructure/aca/app.bicep \
             --parameters \
               location="$AZURE_LOCATION" \
-              containerAppsEnvironmentName='${{ steps.foundation.outputs.environment_name }}' \
-              containerRegistryName='${{ steps.foundation.outputs.acr_name }}' \
-              runtimeIdentityName='${{ steps.foundation.outputs.runtime_identity_name }}' \
+              appName="$CONTAINER_APP" \
+              sharedResourceGroupName="$SHARED_RESOURCE_GROUP" \
+              containerAppsEnvironmentName="$CONTAINER_APPS_ENVIRONMENT" \
+              containerRegistryName="$REGISTRY_NAME" \
+              runtimeIdentityName="$LIVE_RUNTIME_IDENTITY" \
               frontendImage="$frontend_image" \
               apiImage="$api_image" \
               appConfigEndpoint="$APP_CONFIG_ENDPOINT" \
@@ -397,7 +355,7 @@ jobs:
               sqlServerName="$LIVE_SQL_SERVER" \
               sqlServerFqdn='${{ steps.shared.outputs.sql_server_fqdn }}' \
               sqlDatabaseName="$LIVE_SQL_DATABASE" \
-              storageAccountName='stmrsoftwarev2live' \
+              storageAccountName="$STORAGE_ACCOUNT" \
               apiEnvironment='Production' \
               customDomains="$CUSTOM_DOMAINS" \
               customerFeaturesKeySecretUrl="$CUSTOMER_FEATURES_KEY_SECRET_URL" \
@@ -415,17 +373,17 @@ jobs:
       - name: Verify Container App registry identity
         shell: bash
         env:
-          ACR_LOGIN_SERVER: ${{ steps.foundation.outputs.acr_login_server }}
-          EXPECTED_RUNTIME_ID: ${{ steps.foundation.outputs.runtime_identity_id }}
+          LOGIN_SERVER: ${{ steps.shared.outputs.registry_login_server }}
+          EXPECTED_RUNTIME_ID: ${{ steps.shared.outputs.runtime_identity_id }}
         run: |
           set -Eeuo pipefail
           registry_identity="$(az containerapp show \
             --resource-group "$AZURE_RESOURCE_GROUP" \
-            --name ca-workslip-live-app \
-            --query "properties.configuration.registries[?server=='$ACR_LOGIN_SERVER'].identity | [0]" \
+            --name "$CONTAINER_APP" \
+            --query "properties.configuration.registries[?server=='$LOGIN_SERVER'].identity | [0]" \
             --output tsv)"
 
-          if [[ "$registry_identity" != "$EXPECTED_RUNTIME_ID" ]]; then
+          if [[ "${registry_identity,,}" != "${EXPECTED_RUNTIME_ID,,}" ]]; then
             echo "::error::Container App registry auth is not bound to the expected runtime managed identity. Expected '$EXPECTED_RUNTIME_ID', got '$registry_identity'."
             exit 1
           fi
@@ -457,13 +415,14 @@ jobs:
           ## Workslip live-app (serverless) deployed
 
           - Revision: \`$GITHUB_SHA\`
+          - Images: \`workslip/api@${{ steps.api_image.outputs.digest }}\`, \`workslip/frontend@${{ steps.frontend_image.outputs.digest }}\`
           - Azure URL: $LIVE_URL
           - Hostname: \`$LIVE_FQDN\`
-          - Boundary: \`rg-mrsoftwarev2-live\` (uniquely named parallel ACA resources — App Service untouched)
-          - Runtime identity: \`rg-mrsoftwarev2-live / $LIVE_RUNTIME_IDENTITY\`
-          - Registry auth: managed identity + \`AcrPull\`; ACR admin credentials disabled
+          - Boundary: \`$AZURE_RESOURCE_GROUP\` on \`$CONTAINER_APPS_ENVIRONMENT\` (\`$SHARED_RESOURCE_GROUP\`)
+          - Runtime identity: \`$AZURE_RESOURCE_GROUP / $LIVE_RUNTIME_IDENTITY\`
+          - Registry auth: managed identity + Repository Reader on \`workslip/\`; registry admin credentials disabled
           - Database: pending reviewed migrations applied before release
           - Smoke: frontend \`/\` = 200, backend \`/health\` = 200, unauthenticated \`/api/auth/me\` = 401
           - Custom domain bindings preserved: ${{ steps.domains.outputs.count }}
-          - Scale: 0→4 replicas, HTTP autoscale, scale-to-zero when idle
+          - Scale: 0→1 replica, HTTP autoscale, scale-to-zero when idle
           EOF
