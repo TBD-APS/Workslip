@@ -1,17 +1,20 @@
 @description('Azure region for the Workslip live-app serverless runway.')
 param location string = resourceGroup().location
 
-@description('Stable prefix used for all live-app resources.')
-param namePrefix string = 'workslip-live-app'
+@description('Container App name, by ADR 0006 of TBD-APS/platformy.')
+param appName string = 'ca-workslip-prod'
 
-param containerAppsEnvironmentName string
-param containerRegistryName string
-param runtimeIdentityName string
+@description('Resource group of the shared Container Apps environment and registry (rg-mrsoftware-prod).')
+param sharedResourceGroupName string = 'rg-mrsoftware-prod'
 
-@description('Immutable frontend image including tag, e.g. <acr>.azurecr.io/workslip-live-app-frontend:<sha>.')
+param containerAppsEnvironmentName string = 'cae-mrsoftware-prod'
+param containerRegistryName string = 'crmrsoftwareprod'
+param runtimeIdentityName string = 'id-workslip-prod'
+
+@description('Immutable frontend image by digest, e.g. <registry>/workslip/frontend@sha256:<digest>.')
 param frontendImage string
 
-@description('Immutable api image including tag, e.g. <acr>.azurecr.io/workslip-live-app-api:<sha>.')
+@description('Immutable api image by digest, e.g. <registry>/workslip/api@sha256:<digest>.')
 param apiImage string
 
 @description('Existing production App Configuration endpoint.')
@@ -36,19 +39,22 @@ param customDomains array = []
 @description('Versionless Key Vault secret URL of the EC P-256 private key Workslip uses to read Authy customer features (docs: Docs/operations/authy-customer-features.md). Empty mounts nothing. The runtime identity resolves it; the API reads it as the file /run/secrets/workslip-customer-reader.pem. A URL only, never key material.')
 param customerFeaturesKeySecretUrl string = ''
 
-var appName = 'ca-${namePrefix}'
 var tags = {
-  environment: 'live'
-  workload: 'workslip'
+  product: 'workslip'
+  environment: 'production'
   managedBy: 'bicep'
 }
 
+// The environment and the registry are shared by every product and owned by TBD-APS/platformy
+// (infra/shared-foundation and infra/shared-container-registry). Workslip only references them.
 resource environment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
   name: containerAppsEnvironmentName
+  scope: resourceGroup(sharedResourceGroupName)
 }
 
 resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = {
   name: containerRegistryName
+  scope: resourceGroup(sharedResourceGroupName)
 }
 
 resource runtimeIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
@@ -65,7 +71,7 @@ resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' existing = {
 // identity contained database user. The boundary tradeoff is tracked in WOR-806.
 resource allowAzureRuntime 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = {
   parent: sqlServer
-  name: 'AllowAzureLiveAppRuntime'
+  name: 'AllowAllAzureServicesAndResourcesWithinAzureIps'
   properties: {
     startIpAddress: '0.0.0.0'
     endIpAddress: '0.0.0.0'
@@ -214,15 +220,11 @@ resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
         }
       ] : []
       scale: {
-        // Keep one replica warm. This app serves the customer-facing production
-        // domain, and both containers share a replica: scaling to zero means the
-        // next visitor after an idle period waits for the .NET API to boot, open
-        // its SQL pool and acquire a managed-identity token before the first
-        // response. The App Service this replaces runs on F1 Free, where Always On
-        // cannot be enabled at all, so cold starts were unavoidable there; a warm
-        // replica here is the first chance to remove them rather than inherit them.
-        minReplicas: 1
-        maxReplicas: 4
+        // The owner's standing rule for every MR Software container app: scale to zero
+        // when idle and to at most one replica. The first request after an idle period
+        // waits for the API to start; that cost is accepted for the lower bill.
+        minReplicas: 0
+        maxReplicas: 1
         rules: [
           {
             name: 'http'

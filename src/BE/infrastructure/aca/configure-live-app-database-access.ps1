@@ -1,21 +1,24 @@
 param(
-    [string]$CompanyName = 'mrsoftwarev2',
-    [string]$Environment = 'live',
-    [string]$RuntimeIdentityName = 'id-workslip-live-app',
+    [string]$ResourceGroup = 'rg-workslip-prod',
+    [string]$SqlServerName = 'sql-workslip-prod',
+    [string]$SqlDatabaseName = 'sqldb-workslip-prod',
+    [string]$RuntimeIdentityName = 'id-workslip-prod',
     [string]$RuntimeClientId = '',
     [string]$RuntimePrincipalId = ''
 )
 
 $ErrorActionPreference = 'Stop'
 
-if ($CompanyName -ne 'mrsoftwarev2' -or $Environment.ToLowerInvariant() -ne 'live') {
-    throw 'This script is hard-gated to the mrsoftwarev2/live boundary.'
+# Hard-gated to the one production database, rebuilt on 2026-12-18 with the names of
+# ADR 0006 in TBD-APS/platformy.
+if ($ResourceGroup -ne 'rg-workslip-prod' -or $SqlServerName -ne 'sql-workslip-prod' -or $SqlDatabaseName -ne 'sqldb-workslip-prod') {
+    throw 'This script is hard-gated to the rg-workslip-prod / sql-workslip-prod / sqldb-workslip-prod boundary.'
 }
 
-$resourceGroup = 'rg-mrsoftwarev2-live'
-$sqlServerName = 'db-mrsoftwarev2-live-server'
+$resourceGroup = $ResourceGroup
+$sqlServerName = $SqlServerName
 $sqlServerFqdn = "$sqlServerName.database.windows.net"
-$sqlDatabaseName = 'db-mrsoftwarev2-live'
+$sqlDatabaseName = $SqlDatabaseName
 $firewallRuleName = "AllowLiveAppRuntimeBootstrap-$([Guid]::NewGuid().ToString('N').Substring(0, 12))"
 
 function Invoke-AzureCli {
@@ -86,7 +89,7 @@ $firewallRuleCreated = $false
 try {
     Invoke-AzureCli -Arguments @(
         'sql', 'server', 'firewall-rule', 'create',
-        '--resource-group', 'rg-mrsoftwarev2-live',
+        '--resource-group', $resourceGroup,
         '--server', $sqlServerName,
         '--name', $firewallRuleName,
         '--start-ip-address', $runnerIp,
@@ -164,7 +167,7 @@ finally {
     if ($firewallRuleCreated) {
         $deleteResult = Invoke-AzureCli -Arguments @(
             'sql', 'server', 'firewall-rule', 'delete',
-            '--resource-group', 'rg-mrsoftwarev2-live',
+            '--resource-group', $resourceGroup,
             '--server', $sqlServerName,
             '--name', $firewallRuleName,
             '--only-show-errors', '--output', 'none'
