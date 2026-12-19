@@ -24,7 +24,7 @@ The correct seam already exists and is already wired. The API emits through `Mic
 
 3. **Cross-tenant access uses Azure Lighthouse, not a shared secret.** The `live` tenant migration means the consumer may sit in a different tenant. Delegated cross-tenant reading is what Lighthouse exists for; the alternative — a service principal with a client secret in the Workslip tenant — reintroduces exactly the credential this ADR removes.
 
-4. **Workslip's only obligation is to emit well.** Stable role names per service and environment, a tenant/organization dimension so a consumer can slice per customer, correlation identifiers through the chain, consistent severity, and no personal data in log messages. Emitting correctly is a product responsibility; consuming is not.
+4. **Workslip's only obligation is to emit well.** Stable role names per service and environment, a tenant/organization dimension so a consumer can slice per customer, correlation identifiers through the chain, consistent severity, and no personal data in log messages. Emitting correctly is a product responsibility; consuming is not. The API stamps `cloud_RoleName` from `APPLICATIONINSIGHTS_ROLE_NAME`, `OTEL_SERVICE_NAME`, configuration, or `CONTAINER_APP_NAME`, defaulting to `ca-workslip-prod` in Production and `workslip-api` otherwise. Successful `/health`, `/live` and `/ready` probes and their child telemetry stay out of Application Insights; failed probes remain.
 
 ## Shared workspace update (SAS-818, 17 December 2026)
 

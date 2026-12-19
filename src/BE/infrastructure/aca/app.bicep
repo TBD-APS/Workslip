@@ -166,6 +166,18 @@ resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
               value: applicationInsightsConnectionString
             }
             {
+              name: 'APPLICATIONINSIGHTS_ROLE_NAME'
+              value: appName
+            }
+            {
+              name: 'OTEL_SERVICE_NAME'
+              value: appName
+            }
+            {
+              name: 'Workslip__DataProtection__KeysPath'
+              value: '/tmp/workslip-data-protection-keys'
+            }
+            {
               name: 'Azure__ManagedIdentity__ClientId'
               value: runtimeIdentity.properties.clientId
             }
@@ -195,6 +207,18 @@ resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
           }
           probes: [
             {
+              type: 'Startup'
+              httpGet: {
+                path: '/health'
+                port: 5262
+                scheme: 'HTTP'
+              }
+              initialDelaySeconds: 0
+              periodSeconds: 5
+              timeoutSeconds: 5
+              failureThreshold: 30
+            }
+            {
               type: 'Liveness'
               httpGet: {
                 path: '/health'
@@ -203,6 +227,8 @@ resource liveApp 'Microsoft.App/containerApps@2024-03-01' = {
               }
               initialDelaySeconds: 10
               periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 3
             }
           ]
         }

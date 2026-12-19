@@ -23,7 +23,7 @@ The dashboard distinguishes **current**, **partial**, **stale** and **unavailabl
 
 A complete result requires the current diagnostics service contract to consider all required query sections valid and non-partial. When a complete prior snapshot is available, a later query failure may be shown as stale according to the service's current cache policy. The running service/tests own exact retry, timeout, grouping and cache durations; do not copy those implementation constants into this runbook.
 
-Frontend/backend telemetry last-seen timestamps are health signals only. Missing or old telemetry does not prove there were no errors.
+Frontend/backend telemetry last-seen timestamps are health signals only. Missing or old telemetry does not prove there were no errors. Backend last-seen uses Application Insights requests and traces, because successful `/health` probes are not shipped as request telemetry.
 
 ## Diagnostics contract
 

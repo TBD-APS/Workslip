@@ -61,7 +61,8 @@ public sealed class ApplicationInsightsErrorDiagnosticsServiceTests
             && request.Body.Contains("Occurrences = sum(Weight)", StringComparison.Ordinal));
         Assert.Contains(handler.Requests, request =>
             request.Body.Contains("telemetry.heartbeat", StringComparison.Ordinal)
-            && request.Body.Contains("AppRequests", StringComparison.Ordinal));
+            && request.Body.Contains("AppRequests", StringComparison.Ordinal)
+            && request.Body.Contains("AppTraces", StringComparison.Ordinal));
     }
 
     [Fact]

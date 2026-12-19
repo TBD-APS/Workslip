@@ -292,7 +292,10 @@ public sealed class DatabaseStartupTests
         builder.ConfigureServices();
 
         var hostedServiceCount = builder.Services.Count(descriptor =>
-            descriptor.ServiceType == typeof(IHostedService));
+            descriptor.ServiceType == typeof(IHostedService)
+            && descriptor.ImplementationType?.Namespace?.StartsWith(
+                "Microsoft.AspNetCore.DataProtection",
+                StringComparison.Ordinal) != true);
         Assert.Equal(expectedHostedServiceCount, hostedServiceCount);
     }
 

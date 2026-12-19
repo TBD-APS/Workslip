@@ -146,6 +146,18 @@ resource demoApp 'Microsoft.App/containerApps@2024-03-01' = {
               value: applicationInsightsConnectionString
             }
             {
+              name: 'APPLICATIONINSIGHTS_ROLE_NAME'
+              value: appName
+            }
+            {
+              name: 'OTEL_SERVICE_NAME'
+              value: appName
+            }
+            {
+              name: 'Workslip__DataProtection__KeysPath'
+              value: '/tmp/workslip-data-protection-keys'
+            }
+            {
               name: 'Azure__Sql__ConnectionString'
               value: sqlConnectionString
             }

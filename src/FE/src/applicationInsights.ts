@@ -321,6 +321,7 @@ export function initializeApplicationInsights(): Promise<void> {
         item.tags = {
           ...(item.tags ?? {}),
           'ai.application.ver': release,
+          'ai.cloud.role': 'workslip-web',
         };
         return sanitizeTelemetryItem(item);
       });

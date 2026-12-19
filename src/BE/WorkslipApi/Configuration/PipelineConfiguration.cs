@@ -1,6 +1,8 @@
 using Serilog;
+using Serilog.Events;
 using Workslip.Api.Middleware;
 using Workslip.Api.Endpoints;
+using Workslip.Api.Telemetry;
 
 namespace Workslip.Api.Configuration;
 
@@ -12,8 +14,10 @@ public static class PipelineConfiguration
 
         if (!app.Environment.IsDevelopment())
         {
+            app.UseForwardedHeaders();
             app.UseHsts();
-            app.UseHttpsRedirection();
+            if (HttpsRedirection.IsHttpsPortConfigured(app.Configuration))
+                app.UseHttpsRedirection();
         }
 
 
@@ -22,6 +26,19 @@ public static class PipelineConfiguration
         app.UseSerilogRequestLogging(options =>
         {
             options.MessageTemplate = "{RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms";
+            options.GetLevel = (httpContext, _, exception) =>
+            {
+                if (exception is not null || httpContext.Response.StatusCode >= 500)
+                    return LogEventLevel.Error;
+
+                if (HealthProbeTelemetry.IsProbePath(httpContext.Request.Path)
+                    && httpContext.Response.StatusCode < 400)
+                {
+                    return LogEventLevel.Verbose;
+                }
+
+                return LogEventLevel.Information;
+            };
             options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
             {
                 diagnosticContext.Set("TraceId", httpContext.TraceIdentifier);
