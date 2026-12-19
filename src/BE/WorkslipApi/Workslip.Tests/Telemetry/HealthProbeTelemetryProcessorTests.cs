@@ -11,8 +11,10 @@ public sealed class HealthProbeTelemetryProcessorTests
 {
     [Theory]
     [InlineData("/health")]
+    [InlineData("/health/")]
     [InlineData("/ready")]
     [InlineData("/live")]
+    [InlineData("/healthz/")]
     public void Process_DropsSuccessfulProbeRequests(string path)
     {
         var next = new CollectingProcessor();
@@ -36,6 +38,30 @@ public sealed class HealthProbeTelemetryProcessorTests
         processor.Process(request);
 
         Assert.Same(request, Assert.Single(next.Items));
+    }
+
+    [Fact]
+    public void Process_DropsInFlightProbeDependencies()
+    {
+        var next = new CollectingProcessor();
+        var processor = CreateProcessor(next, "/health", StatusCodes.Status200OK, responseStarted: false);
+        var dependency = new DependencyTelemetry { Name = "SQL", Success = true };
+
+        processor.Process(dependency);
+
+        Assert.Empty(next.Items);
+    }
+
+    [Fact]
+    public void Process_KeepsFailedProbeDependenciesAfterTheResponseStarts()
+    {
+        var next = new CollectingProcessor();
+        var processor = CreateProcessor(next, "/health", StatusCodes.Status500InternalServerError, responseStarted: true);
+        var dependency = new DependencyTelemetry { Name = "SQL", Success = false };
+
+        processor.Process(dependency);
+
+        Assert.Same(dependency, Assert.Single(next.Items));
     }
 
     [Fact]

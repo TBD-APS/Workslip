@@ -24,13 +24,22 @@ public static class HealthProbeTelemetry
         if (!path.HasValue)
             return false;
 
+        var normalized = NormalizeProbePath(path.Value);
         foreach (var probePath in ProbePaths)
         {
-            if (path.Equals(probePath, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(normalized, probePath.Value, StringComparison.OrdinalIgnoreCase))
                 return true;
         }
 
         return false;
+    }
+
+    private static string NormalizeProbePath(string? path)
+    {
+        if (string.IsNullOrEmpty(path))
+            return string.Empty;
+
+        return path.Length > 1 ? path.TrimEnd('/') : path;
     }
 
     public static bool IsSuccessfulProbeRequest(RequestTelemetry request)
