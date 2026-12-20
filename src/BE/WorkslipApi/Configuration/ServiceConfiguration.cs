@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Azure.Core;
 using Microsoft.ApplicationInsights;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Workslip.Application.ModuleAccess;
@@ -29,6 +30,16 @@ public static class ServiceConfiguration
     public static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
     {
         builder.Services.AddOpenApi();
+        builder.ConfigureDataProtection();
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
+                | ForwardedHeaders.XForwardedProto
+                | ForwardedHeaders.XForwardedHost;
+            // Container Apps ingress is the only hop in front of the API.
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
         // Registered before AddHybridCache purely for readability; HybridCache resolves
         // IDistributedCache from the container when it is constructed, not when it is
         // registered, so the two calls are order-independent. The return value is the

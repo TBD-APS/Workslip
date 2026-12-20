@@ -453,7 +453,7 @@ public sealed class ApplicationInsightsErrorDiagnosticsService(
                 | where Name == "telemetry.heartbeat"
                 | summarize max(TimeGenerated)),
             BackendLastSeenUtc = toscalar(
-                AppRequests
+                union AppRequests, AppTraces
                 | summarize max(TimeGenerated))
         """;
 
